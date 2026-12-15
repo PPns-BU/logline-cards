@@ -1,5 +1,7 @@
-import { Lock, LockOpen, RefreshCw } from 'lucide-react';
+import { Lock, LockOpen, RefreshCw, Target, UserRound, Zap } from 'lucide-react';
 import { DECK_META, type DeckKey } from '../data/cards';
+import { getGenreStyle } from '../data/genreStyles';
+import { C4Pattern } from './C4Pattern';
 import { ThaiText } from './ThaiText';
 
 interface LoglineCardProps {
@@ -11,6 +13,15 @@ interface LoglineCardProps {
   onToggleLock: (deckKey: DeckKey) => void;
   onRedrawSingle: (deckKey: DeckKey) => void;
 }
+
+const MAIN_CARD_META: Record<
+  'when' | 'must' | 'but',
+  { num: string; enLabel: string; Icon: typeof UserRound }
+> = {
+  when: { num: '01', enLabel: 'CHARACTER', Icon: UserRound },
+  must: { num: '02', enLabel: 'GOAL', Icon: Target },
+  but: { num: '03', enLabel: 'OBSTACLE', Icon: Zap },
+};
 
 export function LoglineCard({
   deckKey,
@@ -24,71 +35,183 @@ export function LoglineCard({
   const meta = DECK_META[deckKey];
   const isGenreBar = variant === 'genre-bar';
 
+  const genreStyle = deckKey === 'genre' ? getGenreStyle(text) : null;
+  const cardColor = genreStyle ? genreStyle.color : meta.color;
+  const onColor = genreStyle ? genreStyle.onColor : meta.onColor;
+
+  const mainInfo = deckKey !== 'genre' ? MAIN_CARD_META[deckKey] : null;
+  const HeaderIcon = genreStyle ? genreStyle.Icon : mainInfo!.Icon;
+
+  const isLightHeader = onColor === '#202124';
+
   return (
-    <div className="card-perspective h-full">
+    <div className={`relative h-full ${isGenreBar ? '' : 'pb-2'}`}>
+      {/* Peeking deck edges behind main cards */}
+      {!isGenreBar && (
+        <>
+          <div
+            aria-hidden="true"
+            className="absolute top-3 bottom-0 left-3.5 right-3.5 rounded-[20px] bg-[#ECEAE5] border-[1.5px] border-[#202124] pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute top-1.5 bottom-1 left-2 right-2 rounded-[20px] bg-white border-[1.5px] border-[#202124] pointer-events-none"
+          />
+        </>
+      )}
+
       <div
-        key={flipCount}
-        className={`card-flip-stage h-full ${flipCount > 0 ? 'animate-flip-3d' : ''}`}
+        className={`card-perspective relative h-full ${
+          !isLocked ? 'card-hover-unlocked' : ''
+        }`}
       >
-        {/* Front Face */}
-        <article
-          className={`card-face flex h-full flex-col overflow-hidden rounded-2xl bg-[#FAF5E9] text-[#171817] transition-shadow duration-150 ${
-            isGenreBar
-              ? 'min-h-[112px] sm:min-h-0 sm:flex-row sm:items-stretch'
-              : 'min-h-[116px] sm:min-h-[225px] lg:min-h-[260px]'
-          }`}
-          style={{
-            border: `2px solid ${isLocked ? meta.color : 'rgba(250, 245, 233, 0.16)'}`,
-            boxShadow: isLocked
-              ? `0 0 0 2px ${meta.color}, 0 10px 24px -8px rgba(0, 0, 0, 0.55)`
-              : '0 6px 16px -6px rgba(0, 0, 0, 0.45)',
-          }}
+        <div
+          key={flipCount}
+          className={`card-flip-stage h-full ${flipCount > 0 ? 'animate-flip-3d' : ''}`}
         >
-          {/* Colored Deck Header Bar */}
-          <header
-            className={`flex items-center justify-between gap-2 px-3 py-1 sm:px-4 sm:py-3 shrink-0 ${
-              isGenreBar ? 'sm:w-44 lg:w-56' : ''
-            }`}
-            style={{ backgroundColor: meta.color }}
+          {/* Front Face */}
+          <article
+            className={`card-face flex h-full flex-col overflow-hidden rounded-[20px] bg-white text-[#202124] shadow-[4px_4px_0_#202124] ${
+              isGenreBar
+                ? 'min-h-[112px] sm:min-h-0 sm:flex-row sm:items-stretch'
+                : 'min-h-[120px] sm:min-h-[225px] lg:min-h-[256px]'
+            } ${isLocked ? 'border-[3px]' : 'border-[1.5px] border-[#202124]'}`}
+            style={isLocked ? { borderColor: cardColor } : undefined}
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <h2 className="text-base sm:text-lg lg:text-xl font-bold tracking-tight text-[#171817] whitespace-nowrap shrink-0">
-                {meta.title}
-              </h2>
-              {!isGenreBar && (
-                <span className="hidden lg:inline text-xs font-medium text-[#171817]/75 truncate">
-                  {meta.subtitle}
-                </span>
-              )}
-              {isLocked && (
-                <span className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#171817] whitespace-nowrap shrink-0">
-                  <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>ล็อก</span>
-                </span>
-              )}
+            {/* Colored Deck Header Bar */}
+            <header
+              className={`flex items-center justify-between gap-2 px-3 py-1 sm:px-4 sm:py-3 shrink-0 ${
+                isGenreBar ? 'sm:w-52 lg:w-60' : ''
+              }`}
+              style={{ backgroundColor: cardColor, color: onColor }}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                {mainInfo ? (
+                  <span className="text-xs font-bold tabular-nums opacity-85 shrink-0">
+                    {mainInfo.num}
+                  </span>
+                ) : (
+                  <span
+                    className={`text-[11px] font-bold tracking-wider px-1.5 py-0.5 rounded border shrink-0 ${
+                      isLightHeader ? 'border-[#202124]/45' : 'border-white/55'
+                    }`}
+                  >
+                    BONUS
+                  </span>
+                )}
+
+                <HeaderIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+
+                <h2 className="text-base sm:text-lg lg:text-xl font-bold whitespace-nowrap shrink-0">
+                  {meta.title}
+                </h2>
+
+                {mainInfo && (
+                  <span className="hidden sm:inline text-[11px] font-bold tracking-wider opacity-85 truncate">
+                    {mainInfo.enLabel}
+                  </span>
+                )}
+
+                {isLocked && (
+                  <span className="hidden sm:inline-flex items-center gap-1 text-xs font-bold whitespace-nowrap shrink-0 ml-auto">
+                    <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>ล็อก</span>
+                  </span>
+                )}
+              </div>
+
+              {/* Mobile (< 640px): Icon-only buttons inside top colored bar */}
+              <div className="flex sm:hidden items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onToggleLock(deckKey)}
+                  aria-pressed={isLocked}
+                  aria-label={isLocked ? `ปลดล็อกการ์ด${meta.title}` : `ล็อกการ์ด${meta.title}`}
+                  className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl transition-colors focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+                    isLocked
+                      ? 'bg-[#202124] text-white'
+                      : isLightHeader
+                        ? 'bg-[#202124]/12 text-[#202124] active:bg-[#202124]/20'
+                        : 'bg-white/20 text-white active:bg-white/30'
+                  }`}
+                >
+                  {isLocked ? (
+                    <Lock className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <LockOpen className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onRedrawSingle(deckKey)}
+                  disabled={isLocked}
+                  aria-label={`สุ่มการ์ด${meta.title}ใบใหม่`}
+                  className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl transition-colors focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+                    isLocked
+                      ? isLightHeader
+                        ? 'bg-[#202124]/8 text-[#202124]/35 cursor-not-allowed'
+                        : 'bg-white/10 text-white/40 cursor-not-allowed'
+                      : isLightHeader
+                        ? 'bg-[#202124]/12 text-[#202124] active:bg-[#202124]/20'
+                        : 'bg-white/20 text-white active:bg-white/30'
+                  }`}
+                >
+                  <RefreshCw className="w-5 h-5 shrink-0" aria-hidden="true" />
+                </button>
+              </div>
+            </header>
+
+            {/* Card Prompt Content */}
+            <div
+              className={`flex flex-1 items-center px-4 py-3 sm:px-5 ${
+                isGenreBar
+                  ? 'justify-center sm:justify-start sm:py-3 text-center sm:text-left'
+                  : 'justify-center sm:py-6 lg:py-7 text-center'
+              }`}
+            >
+              <p
+                className={`font-semibold text-[#202124] ${
+                  isGenreBar
+                    ? 'text-[20px] sm:text-[19px] lg:text-[24px] leading-[1.5]'
+                    : 'text-[20px] sm:text-[18px] md:text-[19px] lg:text-[26px] xl:text-[28px] leading-[1.55]'
+                }`}
+              >
+                <ThaiText text={text} />
+              </p>
             </div>
 
-            {/* Mobile (< 640px): Icon-only buttons inside top colored bar */}
-            <div className="flex sm:hidden items-center gap-1 shrink-0">
+            {/* Desktop & Tablet (>= 640px): Action Footer / Right Bar */}
+            <footer
+              className={`hidden sm:flex items-center gap-2 bg-white shrink-0 ${
+                isGenreBar
+                  ? 'px-3 py-2 border-l border-[#D5D3CD]'
+                  : 'justify-between border-t border-[#D5D3CD] px-3 py-2.5'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => onToggleLock(deckKey)}
                 aria-pressed={isLocked}
                 aria-label={isLocked ? `ปลดล็อกการ์ด${meta.title}` : `ล็อกการ์ด${meta.title}`}
-                className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171817] ${
+                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+                  isGenreBar ? '' : 'flex-1'
+                } ${
                   isLocked
-                    ? 'bg-[#171817] text-[#FAF5E9]'
-                    : 'bg-[#171817]/12 text-[#171817] active:bg-[#171817]/20'
+                    ? 'bg-[#202124] text-white border border-[#202124]'
+                    : 'bg-[#ECEAE5] text-[#202124] border border-[#D5D3CD] hover:bg-[#E2DFD8]'
                 }`}
               >
                 {isLocked ? (
-                  <Lock
-                    className="w-5 h-5 shrink-0"
-                    style={{ color: meta.color }}
-                    aria-hidden="true"
-                  />
+                  <>
+                    <Lock className="w-4 h-4 shrink-0 text-white" aria-hidden="true" />
+                    <span>ล็อกแล้ว</span>
+                  </>
                 ) : (
-                  <LockOpen className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <>
+                    <LockOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>ล็อก</span>
+                  </>
                 )}
               </button>
 
@@ -97,106 +220,35 @@ export function LoglineCard({
                 onClick={() => onRedrawSingle(deckKey)}
                 disabled={isLocked}
                 aria-label={`สุ่มการ์ด${meta.title}ใบใหม่`}
-                className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171817] ${
+                title={
                   isLocked
-                    ? 'bg-[#171817]/8 text-[#171817]/30 cursor-not-allowed'
-                    : 'bg-[#171817]/12 text-[#171817] active:bg-[#171817]/20'
+                    ? 'ปลดล็อกก่อนจึงจะสุ่มใบนี้ใหม่ได้'
+                    : `สุ่มการ์ด "${meta.title}" ใบใหม่`
+                }
+                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+                  isGenreBar ? '' : 'flex-1'
+                } ${
+                  isLocked
+                    ? 'bg-[#ECEAE5]/70 text-[#60636A]/60 border border-[#D5D3CD] cursor-not-allowed'
+                    : 'bg-white text-[#202124] border border-[#D5D3CD] hover:bg-[#ECEAE5]'
                 }`}
               >
-                <RefreshCw className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>สุ่มใบนี้</span>
               </button>
-            </div>
-          </header>
+            </footer>
+          </article>
 
-          {/* Card Prompt Content */}
+          {/* Back Face (Visible mid-deal) */}
           <div
-            className={`flex flex-1 items-center px-4 py-2.5 sm:px-5 ${
-              isGenreBar
-                ? 'justify-center sm:justify-start sm:py-3 text-center sm:text-left'
-                : 'justify-center sm:py-5 lg:py-6 text-center'
-            }`}
+            aria-hidden="true"
+            className="card-face card-face-back absolute inset-0 flex flex-col items-center justify-center rounded-[20px] border-[1.5px] border-[#202124] p-4 shadow-[4px_4px_0_#202124]"
+            style={{ backgroundColor: cardColor, color: onColor }}
           >
-            <p
-              className={`font-semibold text-[#171817] ${
-                isGenreBar
-                  ? 'text-[15px] sm:text-lg lg:text-2xl leading-snug sm:leading-normal'
-                  : 'text-[15px] sm:text-lg lg:text-2xl xl:text-[26px] leading-snug sm:leading-relaxed'
-              }`}
-            >
-              <ThaiText text={text} />
-            </p>
-          </div>
-
-          {/* Desktop & Tablet (>= 640px): Action Footer / Right Bar */}
-          <footer
-            className={`hidden sm:flex items-center gap-2 bg-[#FAF5E9] shrink-0 ${
-              isGenreBar
-                ? 'px-3 py-2 border-l border-[#171817]/10'
-                : 'justify-between border-t border-[#171817]/10 px-3 py-2.5'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => onToggleLock(deckKey)}
-              aria-pressed={isLocked}
-              aria-label={isLocked ? `ปลดล็อกการ์ด${meta.title}` : `ล็อกการ์ด${meta.title}`}
-              className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171817] ${
-                isGenreBar ? '' : 'flex-1'
-              } ${
-                isLocked
-                  ? 'bg-[#171817] text-[#FAF5E9] hover:bg-[#272826]'
-                  : 'bg-[#171817]/8 text-[#171817] hover:bg-[#171817]/15'
-              }`}
-            >
-              {isLocked ? (
-                <>
-                  <Lock
-                    className="w-4 h-4 shrink-0"
-                    style={{ color: meta.color }}
-                    aria-hidden="true"
-                  />
-                  <span>ล็อกแล้ว</span>
-                </>
-              ) : (
-                <>
-                  <LockOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>ล็อก</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onRedrawSingle(deckKey)}
-              disabled={isLocked}
-              aria-label={`สุ่มการ์ด${meta.title}ใบใหม่`}
-              title={
-                isLocked
-                  ? 'ปลดล็อกก่อนจึงจะสุ่มใบนี้ใหม่ได้'
-                  : `สุ่มการ์ด "${meta.title}" ใบใหม่`
-              }
-              className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171817] ${
-                isGenreBar ? '' : 'flex-1'
-              } ${
-                isLocked
-                  ? 'bg-[#171817]/5 text-[#171817]/35 cursor-not-allowed'
-                  : 'bg-[#171817]/8 text-[#171817] hover:bg-[#171817]/15 active:scale-[0.98]'
-              }`}
-            >
-              <RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>สุ่มใบนี้</span>
-            </button>
-          </footer>
-        </article>
-
-        {/* Back Face (Visible mid-flip) */}
-        <div
-          aria-hidden="true"
-          className="card-face card-face-back absolute inset-0 flex flex-col items-center justify-center rounded-2xl border-4 border-[#FAF5E9] shadow-lg"
-          style={{ backgroundColor: meta.color }}
-        >
-          <div className="flex flex-col items-center justify-center rounded-xl border-2 border-[#171817]/25 px-6 py-3">
-            <span className="text-xl sm:text-2xl font-bold text-[#171817]">{meta.title}</span>
+            <span className="text-xl sm:text-2xl font-bold">{meta.title}</span>
+            <div className="mt-2 rounded-lg bg-white border border-[#202124] px-2.5 py-1">
+              <C4Pattern className="w-20 h-6" />
+            </div>
           </div>
         </div>
       </div>

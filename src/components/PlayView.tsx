@@ -3,28 +3,35 @@ import {
   BellRing,
   Check,
   CheckCircle2,
-  Clock,
+  Clapperboard,
+  ClipboardCheck,
+  Copy,
   Dices,
+  Hash,
   Pause,
+  PencilLine,
   Play,
   Save,
-  Sparkles,
+  Timer,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { CHECKLIST_ITEMS, DECK_META, type DeckKey } from '../data/cards';
-import type { DrawnCards, FlipCounters, LockedState } from '../types';
+import { getGenreStyle } from '../data/genreStyles';
+import type { CardMode, DrawnCards, FlipCounters, LockedState, TimerOption } from '../types';
+import { formatPromptCode } from '../utils/deck';
 import { LoglineCard } from './LoglineCard';
 import { ThaiText } from './ThaiText';
-import { formatClock, TimerControl } from './TimerControl';
+import { formatClock, getTimerColor, TimerControl } from './TimerControl';
 
 interface PlayViewProps {
   cards: DrawnCards;
   locks: LockedState;
   flipCounters: FlipCounters;
   includeGenre: boolean;
+  cardMode: CardMode;
   loglineText: string;
   checklist: Record<string, boolean>;
-  durationMinutes: 3 | 5;
+  timerOption: TimerOption;
   secondsLeft: number;
   isTimerRunning: boolean;
   isTimeUp: boolean;
@@ -33,9 +40,11 @@ interface PlayViewProps {
   onRedrawSingle: (deckKey: DeckKey) => void;
   onToggleLock: (deckKey: DeckKey) => void;
   onToggleGenre: () => void;
+  onSelectCardMode: (mode: CardMode) => void;
+  onApplyPromptCode: (rawCode: string) => string | null;
   onLoglineChange: (text: string) => void;
   onToggleChecklist: (id: string) => void;
-  onSelectDuration: (minutes: 3 | 5) => void;
+  onSelectTimerOption: (option: TimerOption) => void;
   onStartTimer: () => void;
   onPauseTimer: () => void;
   onResetTimer: () => void;
@@ -44,14 +53,41 @@ interface PlayViewProps {
   onTimerOutOfViewChange: (outOfView: boolean) => void;
 }
 
+async function copyCodeSafe(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below
+  }
+
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export function PlayView({
   cards,
   locks,
   flipCounters,
   includeGenre,
+  cardMode,
   loglineText,
   checklist,
-  durationMinutes,
+  timerOption,
   secondsLeft,
   isTimerRunning,
   isTimeUp,
@@ -60,9 +96,11 @@ export function PlayView({
   onRedrawSingle,
   onToggleLock,
   onToggleGenre,
+  onSelectCardMode,
+  onApplyPromptCode,
   onLoglineChange,
   onToggleChecklist,
-  onSelectDuration,
+  onSelectTimerOption,
   onStartTimer,
   onPauseTimer,
   onResetTimer,
@@ -79,8 +117,18 @@ export function PlayView({
 
   const [isTimerOutOfView, setIsTimerOutOfView] = useState(false);
 
+  // Prompt code bar states
+  const [isCodeInputOpen, setIsCodeInputOpen] = useState(false);
+  const [codeDraft, setCodeDraft] = useState('');
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [isCodeCopied, setIsCodeCopied] = useState(false);
+
+  const promptCode = formatPromptCode(cards, includeGenre);
+  const timerColor = getTimerColor(secondsLeft, isTimeUp, timerOption);
+
   const isTimerActive =
-    isTimerRunning || isTimeUp || secondsLeft < durationMinutes * 60;
+    timerOption !== 'none' &&
+    (isTimerRunning || isTimeUp || secondsLeft < timerOption * 60);
   const showStickyTimer = isTimerActive && isTimerOutOfView;
 
   useEffect(() => {
@@ -224,6 +272,28 @@ export function PlayView({
     hasScrolledForFocusRef.current = false;
   };
 
+  const handleCopyPromptCode = async () => {
+    const ok = await copyCodeSafe(promptCode);
+    if (ok) {
+      setIsCodeCopied(true);
+      window.setTimeout(() => {
+        setIsCodeCopied(false);
+      }, 2000);
+    }
+  };
+
+  const handleSubmitCode = (e: FormEvent) => {
+    e.preventDefault();
+    const error = onApplyPromptCode(codeDraft);
+    if (error) {
+      setCodeError(error);
+    } else {
+      setCodeError(null);
+      setCodeDraft('');
+      setIsCodeInputOpen(false);
+    }
+  };
+
   const summaryRows: Array<{ key: DeckKey; text: string }> = [
     { key: 'when', text: cards.when },
     { key: 'must', text: cards.must },
@@ -234,37 +304,32 @@ export function PlayView({
   }
 
   return (
-    <div className="space-y-3 sm:space-y-6">
+    <div className="space-y-3 sm:space-y-5">
       {/* แถบเวลาย่อสำหรับจอกว้าง (>= 640px เท่านั้น; บนมือถือยกเลิกแถบลอยและย้ายไปไว้ใน header) */}
       {showStickyTimer && (
         <div className="hidden sm:block fixed top-16 left-0 right-0 z-20 pointer-events-none">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-1.5 flex justify-end">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-2 flex justify-end">
             <div
               role="region"
               aria-label="แถบจับเวลาย่อ"
-              className={`pointer-events-auto inline-flex items-center gap-2.5 rounded-xl border px-3 py-1.5 shadow-lg shadow-black/40 backdrop-blur-md ${
-                isTimeUp
-                  ? 'bg-[#2a1d1b]/95 border-[#ED8C79]/50 text-[#ED8C79]'
-                  : 'bg-[#222321]/95 border-[#FAF5E9]/18 text-[#FAF5E9]'
-              }`}
+              className="pointer-events-auto inline-flex items-center gap-3 rounded-xl border border-[#D5D3CD] bg-white px-3.5 py-1.5 shadow-[3px_3px_0_#202124]"
             >
               {isTimeUp ? (
-                <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold py-1 whitespace-nowrap">
+                <div
+                  className="flex items-center gap-1.5 text-sm font-bold py-1 whitespace-nowrap"
+                  style={{ color: '#C93632' }}
+                >
                   <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>หมดเวลา เขียนต่อได้</span>
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center gap-1.5 text-sm sm:text-base font-bold tabular-nums whitespace-nowrap">
-                    <Clock
-                      className={`w-4 h-4 shrink-0 ${
-                        isTimerRunning ? 'text-[#E8C675]' : 'text-[#FAF5E9]/70'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span className={isTimerRunning ? 'text-[#E8C675]' : 'text-[#FAF5E9]'}>
-                      {formatClock(secondsLeft)}
-                    </span>
+                  <div
+                    className="flex items-center gap-1.5 text-lg font-bold tabular-nums whitespace-nowrap"
+                    style={{ color: timerColor }}
+                  >
+                    <Timer className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{formatClock(secondsLeft)}</span>
                   </div>
 
                   {isTimerRunning ? (
@@ -273,7 +338,7 @@ export function PlayView({
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={onPauseTimer}
                       aria-label="หยุดจับเวลา"
-                      className="min-h-[36px] inline-flex items-center gap-1 rounded-lg bg-[#FAF5E9]/15 px-2.5 py-1 text-xs sm:text-sm font-semibold text-[#FAF5E9] hover:bg-[#FAF5E9]/25 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#E8C675]"
+                      className="min-h-[38px] inline-flex items-center gap-1 rounded-lg bg-[#ECEAE5] border border-[#D5D3CD] px-2.5 py-1 text-sm font-semibold text-[#202124] hover:bg-[#E2DFD8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                     >
                       <Pause className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>หยุด</span>
@@ -284,7 +349,7 @@ export function PlayView({
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={onStartTimer}
                       aria-label="เริ่มต่อ"
-                      className="min-h-[36px] inline-flex items-center gap-1 rounded-lg bg-[#75C9B8] px-2.5 py-1 text-xs sm:text-sm font-semibold text-[#171817] hover:bg-[#86d3c3] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#E8C675]"
+                      className="min-h-[38px] inline-flex items-center gap-1 rounded-lg bg-[#2466A5] border border-[#202124] px-2.5 py-1 text-sm font-semibold text-white hover:bg-[#1e578e] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                     >
                       <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>เริ่มต่อ</span>
@@ -297,18 +362,18 @@ export function PlayView({
         </div>
       )}
 
-      {/* 1. สุ่ม Controls & Timer */}
+      {/* 1. สุ่ม + แนวเรื่อง + โหมดการ์ด + ตัวจับเวลา */}
       <section
-        aria-label="ควบคุมการสุ่มการ์ดและเวลา"
+        aria-label="ควบคุมการสุ่มการ์ด โหมด และเวลา"
         className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-3"
       >
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
           <button
             type="button"
             onClick={onDrawAll}
-            className="min-h-[44px] sm:min-h-[48px] flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E8C675] px-5 sm:px-6 py-2.5 sm:py-3 text-base font-bold text-[#171817] shadow-md shadow-black/25 hover:bg-[#edd08a] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF5E9]"
+            className="min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-[14px] bg-[#F2C33C] px-3.5 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-[#202124] border-[1.5px] border-[#202124] shadow-[3px_3px_0_#202124] hover:bg-[#f5cb52] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
           >
-            <Dices className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <Dices className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" aria-hidden="true" />
             <span>สุ่มการ์ด</span>
           </button>
 
@@ -316,24 +381,59 @@ export function PlayView({
             type="button"
             onClick={onToggleGenre}
             aria-pressed={includeGenre}
-            className={`min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-2 rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base font-semibold border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C675] ${
+            className={`min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-[14px] px-2.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-base font-semibold border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
               includeGenre
-                ? 'bg-[#E7DFCC] text-[#171817] border-[#E7DFCC]'
-                : 'bg-[#222321] text-[#FAF5E9] border-[#FAF5E9]/20 hover:border-[#FAF5E9]/40'
+                ? 'bg-[#202124] text-white border-[#202124]'
+                : 'bg-white text-[#202124] border-[#D5D3CD] hover:bg-[#ECEAE5]'
             }`}
           >
-            <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{includeGenre ? 'เปิดแนวเรื่องอยู่' : 'เพิ่มกองแนวเรื่อง'}</span>
+            <Clapperboard className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">แนวเรื่อง</span>
+            <span className="hidden sm:inline">
+              {includeGenre ? 'เปิดแนวเรื่องอยู่' : 'เพิ่มกองแนวเรื่อง'}
+            </span>
           </button>
+
+          {/* โหมดการ์ด: อิสระ / สมจริง */}
+          <div
+            role="group"
+            aria-label="เลือกโหมดการ์ด"
+            className="flex items-center gap-0.5 sm:gap-1 rounded-[14px] bg-[#ECEAE5] border border-[#D5D3CD] p-0.5 sm:p-1 ml-auto sm:ml-0 shrink-0"
+          >
+            <button
+              type="button"
+              onClick={() => onSelectCardMode('free')}
+              aria-pressed={cardMode === 'free'}
+              className={`min-h-[44px] min-w-[44px] px-2.5 sm:px-3.5 py-1 rounded-[10px] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+                cardMode === 'free'
+                  ? 'bg-[#202124] text-white'
+                  : 'text-[#202124] hover:bg-white'
+              }`}
+            >
+              อิสระ
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectCardMode('realistic')}
+              aria-pressed={cardMode === 'realistic'}
+              className={`min-h-[44px] min-w-[44px] px-2.5 sm:px-3.5 py-1 rounded-[10px] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+                cardMode === 'realistic'
+                  ? 'bg-[#202124] text-white'
+                  : 'text-[#202124] hover:bg-white'
+              }`}
+            >
+              สมจริง
+            </button>
+          </div>
         </div>
 
         <div ref={timerWrapperRef} className="w-full lg:w-auto">
           <TimerControl
-            durationMinutes={durationMinutes}
+            timerOption={timerOption}
             secondsLeft={secondsLeft}
             isRunning={isTimerRunning}
             isTimeUp={isTimeUp}
-            onSelectDuration={onSelectDuration}
+            onSelectTimerOption={onSelectTimerOption}
             onStart={onStartTimer}
             onPause={onPauseTimer}
             onReset={onResetTimer}
@@ -341,8 +441,8 @@ export function PlayView({
         </div>
       </section>
 
-      {/* 2. การ์ด 3 ใบหลัก + แถบแนวเรื่อง */}
-      <section aria-label="การ์ดโจทย์ Logline" className="space-y-2.5 sm:space-y-4">
+      {/* 2. การ์ด 3 ใบหลัก + แถบแนวเรื่อง + รหัสโจทย์ */}
+      <section aria-label="การ์ดโจทย์ Logline" className="space-y-3 sm:space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 items-stretch">
           <LoglineCard
             deckKey="when"
@@ -382,12 +482,111 @@ export function PlayView({
           />
         )}
 
+        {/* แถบรหัสโจทย์ใต้การ์ด */}
+        <div className="rounded-2xl bg-white border border-[#D5D3CD] px-3 sm:px-4 py-2.5 sm:py-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-baseline gap-2.5 min-w-0">
+              <span className="text-sm font-semibold text-[#202124] whitespace-nowrap shrink-0">
+                รหัสโจทย์
+              </span>
+              <span className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-wider tabular-nums text-[#202124] border-b-[3px] border-[#D6A315] pb-0.5 whitespace-nowrap">
+                {promptCode}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={handleCopyPromptCode}
+                className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 sm:px-3.5 py-2 text-sm font-semibold border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+                  isCodeCopied
+                    ? 'bg-[#202124] text-white border-[#202124]'
+                    : 'bg-[#ECEAE5] text-[#202124] border-[#D5D3CD] hover:bg-[#E2DFD8]'
+                }`}
+              >
+                {isCodeCopied ? (
+                  <>
+                    <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>คัดลอกแล้ว</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>คัดลอกรหัส</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCodeInputOpen((prev) => !prev);
+                  setCodeError(null);
+                }}
+                aria-expanded={isCodeInputOpen}
+                className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 sm:px-3.5 py-2 text-sm font-semibold border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+                  isCodeInputOpen
+                    ? 'bg-[#202124] text-white border-[#202124]'
+                    : 'bg-white text-[#202124] border-[#D5D3CD] hover:bg-[#ECEAE5]'
+                }`}
+              >
+                <Hash className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>ใส่รหัสโจทย์</span>
+              </button>
+            </div>
+          </div>
+
+          {isCodeInputOpen && (
+            <form onSubmit={handleSubmitCode} className="space-y-2 border-t border-[#D5D3CD] pt-2.5">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <input
+                  type="text"
+                  value={codeDraft}
+                  onChange={(e) => {
+                    setCodeDraft(e.target.value);
+                    if (codeError) setCodeError(null);
+                  }}
+                  placeholder="กรอกรหัส เช่น 12-05-20 หรือ 12 05 20 03"
+                  aria-label="กรอกรหัสโจทย์"
+                  className="flex-1 min-h-[44px] rounded-xl bg-white border border-[#7B7E84] px-3.5 py-2 text-[16px] text-[#202124] placeholder:text-[#60636A] focus:outline-none focus:border-[#2466A5] focus:ring-2 focus:ring-[#2466A5]/25"
+                />
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="submit"
+                    className="min-h-[44px] min-w-[44px] flex-1 sm:flex-none inline-flex items-center justify-center rounded-xl bg-[#202124] border border-[#202124] px-4 py-2 text-sm font-bold text-white hover:bg-[#323438] transition-colors whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
+                  >
+                    ใช้รหัส
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCodeInputOpen(false);
+                      setCodeError(null);
+                      setCodeDraft('');
+                    }}
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] px-3.5 py-2 text-sm font-semibold text-[#202124] hover:bg-[#E2DFD8] transition-colors whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
+                  >
+                    ยกเลิก
+                  </button>
+                </div>
+              </div>
+
+              {codeError && (
+                <p role="alert" className="flex items-center gap-1.5 text-sm font-medium text-[#B3261E]">
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{codeError}</span>
+                </p>
+              )}
+            </form>
+          )}
+        </div>
+
         {/* โครงเปล่า + ข้อความชวนคิด */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 rounded-2xl bg-[#222321] border border-[#FAF5E9]/10 px-4 py-2.5 sm:py-3">
-          <p className="text-base sm:text-lg font-semibold text-[#E8C675] tracking-wide">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 rounded-2xl bg-[#ECEAE5] border border-[#D5D3CD] px-4 py-2.5 sm:py-3">
+          <p className="text-base sm:text-lg font-bold text-[#2466A5]">
             เมื่อ... ต้อง... แต่...
           </p>
-          <p className="text-xs sm:text-sm text-[#FAF5E9]/80">
+          <p className="text-sm text-[#202124]">
             การ์ดเป็นแค่จุดเริ่ม เปลี่ยนรายละเอียดและเขียนด้วยคำของตัวเองได้เลย
           </p>
         </div>
@@ -398,16 +597,17 @@ export function PlayView({
         {/* 3. ช่องเขียน Logline */}
         <section
           aria-label="เขียน Logline ของคุณ"
-          className="lg:col-span-7 rounded-2xl bg-[#222321] border border-[#FAF5E9]/12 p-4 sm:p-5 space-y-3"
+          className="lg:col-span-7 rounded-2xl bg-white border border-[#D5D3CD] p-4 sm:p-5 space-y-3"
         >
           <div className="flex items-center justify-between gap-3">
             <label
               htmlFor="logline-editor"
-              className="text-base sm:text-lg font-bold text-[#FAF5E9]"
+              className="inline-flex items-center gap-2 text-base sm:text-lg font-bold text-[#202124]"
             >
-              เขียน Logline ของคุณ
+              <PencilLine className="w-5 h-5 text-[#2466A5] shrink-0" aria-hidden="true" />
+              <span>เขียน Logline ของคุณ</span>
             </label>
-            <span className="text-xs sm:text-sm font-medium text-[#FAF5E9]/70 tabular-nums whitespace-nowrap shrink-0">
+            <span className="text-sm font-medium text-[#60636A] tabular-nums whitespace-nowrap shrink-0">
               {charCount} ตัวอักษร
             </span>
           </div>
@@ -416,24 +616,23 @@ export function PlayView({
           <div
             ref={summaryRef}
             aria-label="การ์ดที่สุ่มได้ในรอบนี้"
-            className="rounded-xl bg-[#171817]/75 border border-[#FAF5E9]/10 px-3.5 py-2.5 space-y-1.5 text-sm"
+            className="rounded-xl bg-[#F5F3EE] border border-[#D5D3CD] px-3.5 py-2.5 space-y-1.5 text-sm sm:text-base"
           >
             {summaryRows.map(({ key, text }) => {
               const meta = DECK_META[key];
+              const swatchColor =
+                key === 'genre' ? getGenreStyle(text).color : meta.color;
               return (
-                <div key={key} className="flex items-start gap-2 leading-snug">
+                <div key={key} className="flex items-start gap-2 leading-[1.5]">
                   <span
-                    className="w-2.5 h-2.5 rounded-xs mt-1.5 shrink-0"
-                    style={{ backgroundColor: meta.color }}
+                    className="w-3 h-3 rounded-xs mt-1.5 shrink-0 border border-[#202124]/25"
+                    style={{ backgroundColor: swatchColor }}
                     aria-hidden="true"
                   />
-                  <span
-                    className="font-bold shrink-0"
-                    style={{ color: meta.color }}
-                  >
+                  <span className="font-bold text-[#202124] shrink-0">
                     {meta.title}:
                   </span>
-                  <span className="text-[#FAF5E9]/90">
+                  <span className="text-[#202124]">
                     <ThaiText text={text} />
                   </span>
                 </div>
@@ -444,7 +643,7 @@ export function PlayView({
           {isTimeUp && (
             <div
               role="status"
-              className="flex items-center gap-2 rounded-xl bg-[#ED8C79]/15 border border-[#ED8C79]/40 px-3.5 py-2.5 text-sm font-medium text-[#ED8C79]"
+              className="flex items-center gap-2 rounded-xl bg-[#C93632]/10 border border-[#C93632] px-3.5 py-2.5 text-sm font-semibold text-[#C93632]"
             >
               <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>หมดเวลา — ยังเขียนต่อและบันทึกผลงานได้นะ</span>
@@ -460,7 +659,7 @@ export function PlayView({
             onBlur={handleEditorBlur}
             rows={5}
             placeholder="ลองเล่าเรื่องให้เห็นภาพใน 1–2 ประโยค เช่น เมื่อ... ต้อง... แต่..."
-            className="w-full scroll-mt-20 rounded-xl bg-[#171817] border border-[#FAF5E9]/18 px-4 py-3 text-[16px] leading-relaxed text-[#FAF5E9] placeholder:text-[#FAF5E9]/40 focus:outline-none focus:border-[#E8C675] focus:ring-2 focus:ring-[#E8C675]/35 overflow-y-auto h-[120px] min-h-[120px] resize-none sm:h-auto sm:min-h-[150px] sm:resize-y"
+            className="w-full scroll-mt-20 rounded-xl bg-white border border-[#7B7E84] px-4 py-3 text-[16px] leading-[1.6] text-[#202124] placeholder:text-[#60636A] focus:outline-none focus:border-[#2466A5] focus:ring-2 focus:ring-[#2466A5]/25 overflow-y-auto h-[120px] min-h-[120px] resize-none sm:h-auto sm:min-h-[150px] sm:resize-y"
           />
         </section>
 
@@ -468,13 +667,14 @@ export function PlayView({
         <div className="lg:col-span-5 space-y-4">
           <section
             aria-label="เช็กลิสต์ก่อนบันทึก"
-            className="rounded-2xl bg-[#222321] border border-[#FAF5E9]/12 p-4 sm:p-5 space-y-3"
+            className="rounded-2xl bg-white border border-[#D5D3CD] p-4 sm:p-5 space-y-3"
           >
             <div>
-              <h3 className="text-base font-bold text-[#FAF5E9]">
-                เช็กลิสต์ก่อนบันทึก
+              <h3 className="inline-flex items-center gap-2 text-base sm:text-lg font-bold text-[#202124]">
+                <ClipboardCheck className="w-5 h-5 text-[#2466A5] shrink-0" aria-hidden="true" />
+                <span>เช็กลิสต์ก่อนบันทึก</span>
               </h3>
-              <p className="text-xs sm:text-sm text-[#FAF5E9]/65 mt-0.5">
+              <p className="text-sm text-[#60636A] mt-0.5">
                 ช่วยเช็กความคิด ติ๊กไม่ครบก็บันทึกได้
               </p>
             </div>
@@ -485,10 +685,10 @@ export function PlayView({
                 return (
                   <label
                     key={item.id}
-                    className={`flex items-center gap-3 min-h-[44px] rounded-xl px-3 py-2 cursor-pointer transition-colors select-none ${
+                    className={`flex items-center gap-3 min-h-[44px] rounded-xl px-3 py-2 cursor-pointer transition-colors select-none border ${
                       checked
-                        ? 'bg-[#75C9B8]/15 text-[#FAF5E9]'
-                        : 'bg-[#171817]/60 text-[#FAF5E9]/85 hover:bg-[#171817]'
+                        ? 'bg-[#2466A5]/8 border-[#2466A5]/40 text-[#202124]'
+                        : 'bg-[#F5F3EE] border-transparent text-[#202124] hover:bg-[#ECEAE5]'
                     }`}
                   >
                     <input
@@ -499,15 +699,15 @@ export function PlayView({
                     />
                     <span
                       aria-hidden="true"
-                      className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
+                      className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 border-[1.5px] transition-colors ${
                         checked
-                          ? 'bg-[#75C9B8] border-[#75C9B8] text-[#171817]'
-                          : 'border-[#FAF5E9]/35 bg-transparent'
+                          ? 'bg-[#2466A5] border-[#2466A5] text-white'
+                          : 'border-[#7B7E84] bg-white'
                       }`}
                     >
-                      {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      {checked && <Check className="w-4 h-4 stroke-[3]" />}
                     </span>
-                    <span className="text-sm sm:text-base font-medium leading-snug">
+                    <span className="text-sm sm:text-base font-medium leading-[1.5]">
                       {item.label}
                     </span>
                   </label>
@@ -523,15 +723,18 @@ export function PlayView({
                 role={feedback.type === 'error' ? 'alert' : 'status'}
                 className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold border ${
                   feedback.type === 'error'
-                    ? 'bg-[#ED8C79]/15 border-[#ED8C79]/45 text-[#ED8C79]'
-                    : 'bg-[#75C9B8]/15 border-[#75C9B8]/45 text-[#75C9B8]'
+                    ? 'bg-[#B3261E]/10 border-[#B3261E] text-[#B3261E]'
+                    : 'animate-save-banner bg-[#1E6B45]/10 border-[#1E6B45] text-[#1E6B45]'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   {feedback.type === 'error' ? (
                     <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   ) : (
-                    <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <CheckCircle2
+                      className="w-4 h-4 shrink-0 animate-save-check"
+                      aria-hidden="true"
+                    />
                   )}
                   <span>{feedback.message}</span>
                 </div>
@@ -539,7 +742,7 @@ export function PlayView({
                   <button
                     type="button"
                     onClick={onGoToWorks}
-                    className="text-xs underline underline-offset-4 text-[#FAF5E9] hover:text-[#E8C675] whitespace-nowrap shrink-0 min-h-[32px] px-1"
+                    className="text-sm font-bold underline underline-offset-4 text-[#202124] hover:text-[#2466A5] whitespace-nowrap shrink-0 min-h-[36px] px-1 rounded focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                   >
                     ดูผลงาน
                   </button>
@@ -550,7 +753,7 @@ export function PlayView({
             <button
               type="button"
               onClick={onSaveLogline}
-              className="w-full min-h-[50px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E8C675] px-6 py-3 text-base font-bold text-[#171817] shadow-md shadow-black/25 hover:bg-[#edd08a] active:scale-[0.98] transition-all whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF5E9]"
+              className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 rounded-[14px] bg-[#2466A5] px-6 py-3 text-base font-bold text-white border-[1.5px] border-[#202124] shadow-[3px_3px_0_#202124] hover:bg-[#1e578e] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
             >
               <Save className="w-5 h-5 shrink-0" aria-hidden="true" />
               <span>บันทึก Logline</span>

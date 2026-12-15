@@ -1,6 +1,7 @@
 import { AlertCircle, Check, Copy, Pencil, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { DECK_META } from '../data/cards';
+import { getGenreStyle } from '../data/genreStyles';
 import type { SavedLogline } from '../types';
 
 interface WorksViewProps {
@@ -106,10 +107,10 @@ export function WorksView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#FAF5E9]">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#202124]">
             ผลงานของฉัน
           </h1>
-          <p className="text-sm text-[#FAF5E9]/70 mt-1">
+          <p className="text-sm text-[#60636A] mt-1">
             รวม Logline ที่บันทึกไว้ในอุปกรณ์นี้ ({works.length} เรื่อง)
           </p>
         </div>
@@ -118,7 +119,7 @@ export function WorksView({
       {!storageAvailable && (
         <div
           role="alert"
-          className="flex items-center gap-2.5 rounded-2xl bg-[#ED8C79]/15 border border-[#ED8C79]/45 px-4 py-3 text-sm font-medium text-[#ED8C79]"
+          className="flex items-center gap-2.5 rounded-2xl bg-[#B3261E]/10 border border-[#B3261E] px-4 py-3 text-sm font-semibold text-[#B3261E]"
         >
           <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>
@@ -130,7 +131,7 @@ export function WorksView({
       {actionError && (
         <div
           role="alert"
-          className="flex items-center gap-2.5 rounded-2xl bg-[#ED8C79]/15 border border-[#ED8C79]/45 px-4 py-3 text-sm font-medium text-[#ED8C79]"
+          className="flex items-center gap-2.5 rounded-2xl bg-[#B3261E]/10 border border-[#B3261E] px-4 py-3 text-sm font-semibold text-[#B3261E]"
         >
           <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{actionError}</span>
@@ -138,18 +139,18 @@ export function WorksView({
       )}
 
       {works.length === 0 ? (
-        <div className="rounded-2xl bg-[#222321] border border-[#FAF5E9]/12 px-6 py-12 text-center space-y-4">
-          <p className="text-base sm:text-lg font-semibold text-[#FAF5E9]">
+        <div className="rounded-2xl bg-white border border-[#D5D3CD] px-6 py-12 text-center space-y-4">
+          <p className="text-lg font-bold text-[#202124]">
             ยังไม่มี Logline ที่บันทึกไว้
           </p>
-          <p className="text-sm text-[#FAF5E9]/70 max-w-md mx-auto">
+          <p className="text-sm sm:text-base text-[#60636A] max-w-md mx-auto leading-[1.6]">
             ลองกลับไปสุ่มการ์ดและเขียนเรื่องสั้น ๆ ด้วยคำของตัวเองดูนะ
           </p>
           <div>
             <button
               type="button"
               onClick={onGoToPlay}
-              className="min-h-[48px] inline-flex items-center justify-center rounded-2xl bg-[#E8C675] px-6 py-3 text-base font-bold text-[#171817] hover:bg-[#edd08a] transition-colors whitespace-nowrap"
+              className="min-h-[48px] inline-flex items-center justify-center rounded-[14px] bg-[#F2C33C] px-6 py-3 text-base font-bold text-[#202124] border-[1.5px] border-[#202124] shadow-[3px_3px_0_#202124] hover:bg-[#f5cb52] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
             >
               ไปหน้าเล่นเพื่อเริ่มเขียน
             </button>
@@ -161,14 +162,17 @@ export function WorksView({
             const isEditing = editingId === work.id;
             const isConfirmingDelete = confirmDeleteId === work.id;
             const isCopied = copiedId === work.id;
+            const genreColor = work.cards.genre
+              ? getGenreStyle(work.cards.genre).color
+              : DECK_META.genre.color;
 
             return (
               <article
                 key={work.id}
-                className="rounded-2xl bg-[#222321] border border-[#FAF5E9]/12 p-4 sm:p-5 space-y-4"
+                className="rounded-2xl bg-white border border-[#D5D3CD] p-4 sm:p-5 space-y-4"
               >
                 {/* Metadata (Unboxed text) */}
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#FAF5E9]/65">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#60636A]">
                   <span className="tabular-nums">{work.dateBE}</span>
                   <span className="tabular-nums">
                     {(isEditing ? editDraft : work.text).length} ตัวอักษร
@@ -186,10 +190,10 @@ export function WorksView({
                       }}
                       rows={4}
                       aria-label="แก้ไขข้อความ Logline"
-                      className="w-full rounded-xl bg-[#171817] border border-[#E8C675]/60 px-4 py-3 text-base leading-relaxed text-[#FAF5E9] focus:outline-none focus:ring-2 focus:ring-[#E8C675]/40 resize-y"
+                      className="w-full rounded-xl bg-white border border-[#7B7E84] px-4 py-3 text-[16px] leading-[1.6] text-[#202124] focus:outline-none focus:border-[#2466A5] focus:ring-2 focus:ring-[#2466A5]/25 resize-y"
                     />
                     {editError && (
-                      <p role="alert" className="text-sm font-medium text-[#ED8C79]">
+                      <p role="alert" className="text-sm font-semibold text-[#B3261E]">
                         {editError}
                       </p>
                     )}
@@ -197,7 +201,7 @@ export function WorksView({
                       <button
                         type="button"
                         onClick={() => handleSaveEdit(work.id)}
-                        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E8C675] px-4 py-2 text-sm font-bold text-[#171817] hover:bg-[#edd08a] transition-colors whitespace-nowrap"
+                        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2466A5] border border-[#202124] px-4 py-2 text-sm font-bold text-white hover:bg-[#1e578e] transition-colors whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                       >
                         <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>บันทึกการแก้ไข</span>
@@ -205,7 +209,7 @@ export function WorksView({
                       <button
                         type="button"
                         onClick={handleCancelEdit}
-                        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FAF5E9]/10 px-4 py-2 text-sm font-semibold text-[#FAF5E9] hover:bg-[#FAF5E9]/20 transition-colors whitespace-nowrap"
+                        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] px-4 py-2 text-sm font-semibold text-[#202124] hover:bg-[#E2DFD8] transition-colors whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                       >
                         <X className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>ยกเลิก</span>
@@ -213,58 +217,58 @@ export function WorksView({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-base sm:text-lg font-medium leading-relaxed text-[#FAF5E9] whitespace-pre-wrap">
+                  <p className="text-base sm:text-lg font-medium leading-[1.65] text-[#202124] whitespace-pre-wrap">
                     {work.text}
                   </p>
                 )}
 
                 {/* Cards Used Summary */}
-                <div className="border-t border-[#FAF5E9]/10 pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs sm:text-sm">
-                  <div className="flex items-start gap-2 text-[#FAF5E9]/85">
+                <div className="border-t border-[#D5D3CD] pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-sm">
+                  <div className="flex items-start gap-2 text-[#202124]">
                     <span
-                      className="w-2.5 h-2.5 rounded-xs mt-1.5 shrink-0"
+                      className="w-3 h-3 rounded-xs mt-1.5 shrink-0 border border-[#202124]/25"
                       style={{ backgroundColor: DECK_META.when.color }}
                       aria-hidden="true"
                     />
                     <span>
-                      <strong className="font-semibold text-[#FAF5E9]">เมื่อ:</strong>{' '}
+                      <strong className="font-bold">เมื่อ:</strong>{' '}
                       {work.cards.when}
                     </span>
                   </div>
 
-                  <div className="flex items-start gap-2 text-[#FAF5E9]/85">
+                  <div className="flex items-start gap-2 text-[#202124]">
                     <span
-                      className="w-2.5 h-2.5 rounded-xs mt-1.5 shrink-0"
+                      className="w-3 h-3 rounded-xs mt-1.5 shrink-0 border border-[#202124]/25"
                       style={{ backgroundColor: DECK_META.must.color }}
                       aria-hidden="true"
                     />
                     <span>
-                      <strong className="font-semibold text-[#FAF5E9]">ต้อง:</strong>{' '}
+                      <strong className="font-bold">ต้อง:</strong>{' '}
                       {work.cards.must}
                     </span>
                   </div>
 
-                  <div className="flex items-start gap-2 text-[#FAF5E9]/85">
+                  <div className="flex items-start gap-2 text-[#202124]">
                     <span
-                      className="w-2.5 h-2.5 rounded-xs mt-1.5 shrink-0"
+                      className="w-3 h-3 rounded-xs mt-1.5 shrink-0 border border-[#202124]/25"
                       style={{ backgroundColor: DECK_META.but.color }}
                       aria-hidden="true"
                     />
                     <span>
-                      <strong className="font-semibold text-[#FAF5E9]">แต่:</strong>{' '}
+                      <strong className="font-bold">แต่:</strong>{' '}
                       {work.cards.but}
                     </span>
                   </div>
 
                   {work.cards.genre && (
-                    <div className="flex items-start gap-2 text-[#FAF5E9]/85">
+                    <div className="flex items-start gap-2 text-[#202124]">
                       <span
-                        className="w-2.5 h-2.5 rounded-xs mt-1.5 shrink-0"
-                        style={{ backgroundColor: DECK_META.genre.color }}
+                        className="w-3 h-3 rounded-xs mt-1.5 shrink-0 border border-[#202124]/25"
+                        style={{ backgroundColor: genreColor }}
                         aria-hidden="true"
                       />
                       <span>
-                        <strong className="font-semibold text-[#FAF5E9]">แนวเรื่อง:</strong>{' '}
+                        <strong className="font-bold">แนวเรื่อง:</strong>{' '}
                         {work.cards.genre}
                       </span>
                     </div>
@@ -273,11 +277,11 @@ export function WorksView({
 
                 {/* Actions Row */}
                 {!isEditing && (
-                  <div className="border-t border-[#FAF5E9]/10 pt-3 flex flex-wrap items-center gap-2">
+                  <div className="border-t border-[#D5D3CD] pt-3 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleStartEdit(work)}
-                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FAF5E9]/10 px-4 py-2 text-sm font-semibold text-[#FAF5E9] hover:bg-[#FAF5E9]/18 transition-colors whitespace-nowrap shrink-0"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] px-4 py-2 text-sm font-semibold text-[#202124] hover:bg-[#E2DFD8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                     >
                       <Pencil className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>แก้ไข</span>
@@ -286,10 +290,10 @@ export function WorksView({
                     <button
                       type="button"
                       onClick={() => handleCopy(work)}
-                      className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
                         isCopied
-                          ? 'bg-[#75C9B8] text-[#171817]'
-                          : 'bg-[#FAF5E9]/10 text-[#FAF5E9] hover:bg-[#FAF5E9]/18'
+                          ? 'bg-[#1E6B45] text-white border-[#1E6B45]'
+                          : 'bg-[#ECEAE5] text-[#202124] border-[#D5D3CD] hover:bg-[#E2DFD8]'
                       }`}
                     >
                       {isCopied ? (
@@ -311,14 +315,14 @@ export function WorksView({
                           <button
                             type="button"
                             onClick={() => handleConfirmDelete(work.id)}
-                            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ED8C79] px-4 py-2 text-sm font-bold text-[#171817] hover:bg-[#f19f8f] transition-colors whitespace-nowrap shrink-0"
+                            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#C93632] border border-[#202124] px-4 py-2 text-sm font-bold text-white hover:bg-[#b02d2a] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                           >
                             <span>ยืนยันลบ</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#FAF5E9]/10 px-3.5 py-2 text-sm font-semibold text-[#FAF5E9] hover:bg-[#FAF5E9]/18 transition-colors whitespace-nowrap shrink-0"
+                            className="min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] px-3.5 py-2 text-sm font-semibold text-[#202124] hover:bg-[#E2DFD8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                           >
                             ยกเลิก
                           </button>
@@ -327,7 +331,7 @@ export function WorksView({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(work.id)}
-                          className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ED8C79]/15 px-4 py-2 text-sm font-semibold text-[#ED8C79] hover:bg-[#ED8C79]/25 transition-colors whitespace-nowrap shrink-0"
+                          className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-[#C93632]/45 px-4 py-2 text-sm font-semibold text-[#B3261E] hover:bg-[#C93632]/10 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                         >
                           <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                           <span>ลบ</span>

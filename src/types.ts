@@ -13,6 +13,10 @@ export type LockedState = Record<DeckKey, boolean>;
 
 export type FlipCounters = Record<DeckKey, number>;
 
+export type CardMode = 'free' | 'realistic';
+
+export type TimerOption = 'none' | 3 | 5;
+
 export interface SavedLogline {
   id: string;
   text: string;

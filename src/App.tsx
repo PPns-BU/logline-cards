@@ -11,7 +11,7 @@ import { WorksView } from './components/WorksView';
 import type { DeckKey } from './data/cards';
 import type { DrawnCards, FlipCounters, LockedState, PageTab, SavedLogline } from './types';
 import { createDeckBag, drawFromBag, type DeckBags } from './utils/deck';
-import { playTimeUpChime } from './utils/sound';
+import { playTimeUpChime, prepareTimerAudio } from './utils/sound';
 import { formatThaiDateBE, loadSavedWorks, saveWorksToStorage } from './utils/storage';
 
 function createInitialGame() {
@@ -205,6 +205,7 @@ export default function App() {
     if (secondsLeft <= 0) {
       return;
     }
+    prepareTimerAudio();
     setIsTimeUp(false);
     setIsTimerRunning(true);
   };

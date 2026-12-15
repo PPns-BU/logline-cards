@@ -78,7 +78,6 @@ export function PlayView({
   const focusCleanupRef = useRef<(() => void) | null>(null);
 
   const [isTimerOutOfView, setIsTimerOutOfView] = useState(false);
-  const [isEditorFocused, setIsEditorFocused] = useState(false);
 
   const isTimerActive =
     isTimerRunning || isTimeUp || secondsLeft < durationMinutes * 60;
@@ -132,8 +131,6 @@ export function PlayView({
   }, []);
 
   const handleEditorFocus = () => {
-    setIsEditorFocused(true);
-
     if (window.innerWidth >= 640) {
       return;
     }
@@ -225,7 +222,6 @@ export function PlayView({
     focusCleanupRef.current?.();
     focusCleanupRef.current = null;
     hasScrolledForFocusRef.current = false;
-    setIsEditorFocused(false);
   };
 
   const summaryRows: Array<{ key: DeckKey; text: string }> = [
@@ -464,11 +460,7 @@ export function PlayView({
             onBlur={handleEditorBlur}
             rows={5}
             placeholder="ลองเล่าเรื่องให้เห็นภาพใน 1–2 ประโยค เช่น เมื่อ... ต้อง... แต่..."
-            className={`w-full scroll-mt-20 rounded-xl bg-[#171817] border border-[#FAF5E9]/18 px-4 py-3 text-[16px] leading-relaxed text-[#FAF5E9] placeholder:text-[#FAF5E9]/40 focus:outline-none focus:border-[#E8C675] focus:ring-2 focus:ring-[#E8C675]/35 overflow-y-auto ${
-              isEditorFocused
-                ? 'h-[120px] min-h-[120px] resize-none sm:h-auto sm:min-h-[150px] sm:resize-y'
-                : 'min-h-[150px] resize-y'
-            }`}
+            className="w-full scroll-mt-20 rounded-xl bg-[#171817] border border-[#FAF5E9]/18 px-4 py-3 text-[16px] leading-relaxed text-[#FAF5E9] placeholder:text-[#FAF5E9]/40 focus:outline-none focus:border-[#E8C675] focus:ring-2 focus:ring-[#E8C675]/35 overflow-y-auto h-[120px] min-h-[120px] resize-none sm:h-auto sm:min-h-[150px] sm:resize-y"
           />
         </section>
 

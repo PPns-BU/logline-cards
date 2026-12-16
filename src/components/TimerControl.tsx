@@ -1,4 +1,4 @@
-import { BellRing, Pause, Play, RotateCcw, Timer } from 'lucide-react';
+import { BellRing, ChevronDown, Pause, Play, RotateCcw, Timer } from 'lucide-react';
 import type { TimerOption } from '../types';
 
 interface TimerControlProps {
@@ -55,18 +55,39 @@ export function TimerControl({
     : Math.max(0, Math.min(100, (secondsLeft / totalDuration) * 100));
 
   return (
-    <div className="rounded-2xl bg-white border border-[#D5D3CD] px-1.5 min-[375px]:px-2 sm:px-3 py-1.5 sm:py-2 w-full lg:w-auto">
-      <div className="flex flex-nowrap items-center justify-between gap-1 min-[375px]:gap-1.5 sm:gap-3">
-        {/* Duration Switch (ไม่จับเวลา / 3 นาที / 5 นาที) */}
+    <div className="rounded-2xl bg-white border border-[#D5D3CD] px-2 sm:px-3 py-1.5 sm:py-2 w-full lg:w-auto">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        {/* Mobile (< 640px): Native select (min-h 44px, >=16px font to prevent iOS zoom) */}
+        <div className="relative flex sm:hidden items-center shrink-0 max-w-full">
+          <select
+            aria-label="เลือกเวลาจับเวลา"
+            value={String(timerOption)}
+            onChange={(e) => {
+              const val = e.target.value;
+              onSelectTimerOption(val === 'none' ? 'none' : (Number(val) as 3 | 5));
+            }}
+            className="min-h-[44px] appearance-none rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] pl-3 pr-8 py-1.5 text-[max(16px,1rem)] font-semibold text-[#202124] focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
+          >
+            <option value="none">ไม่จับเวลา</option>
+            <option value="3">3 นาที</option>
+            <option value="5">5 นาที</option>
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-2.5 w-4 h-4 text-[#202124]"
+            aria-hidden="true"
+          />
+        </div>
+
+        {/* Tablet/Desktop (>= 640px): Three duration buttons */}
         <div
           role="group"
           aria-label="เลือกเวลาจับเวลา"
-          className="flex items-center gap-0.5 sm:gap-1 rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] p-0.5 sm:p-1 shrink-0"
+          className="hidden sm:flex items-center gap-1 rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] p-1 shrink-0"
         >
           <button
             type="button"
             onClick={() => onSelectTimerOption('none')}
-            className={`min-h-[44px] min-w-[44px] px-1.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+            className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
               timerOption === 'none'
                 ? 'bg-[#202124] text-white'
                 : 'text-[#202124] hover:bg-white'
@@ -77,7 +98,7 @@ export function TimerControl({
           <button
             type="button"
             onClick={() => onSelectTimerOption(3)}
-            className={`min-h-[44px] min-w-[44px] px-1.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+            className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
               timerOption === 3
                 ? 'bg-[#202124] text-white'
                 : 'text-[#202124] hover:bg-white'
@@ -88,7 +109,7 @@ export function TimerControl({
           <button
             type="button"
             onClick={() => onSelectTimerOption(5)}
-            className={`min-h-[44px] min-w-[44px] px-1.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+            className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
               timerOption === 5
                 ? 'bg-[#202124] text-white'
                 : 'text-[#202124] hover:bg-white'

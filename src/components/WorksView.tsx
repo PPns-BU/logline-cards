@@ -150,7 +150,7 @@ export function WorksView({
             <button
               type="button"
               onClick={onGoToPlay}
-              className="min-h-[48px] inline-flex items-center justify-center rounded-[14px] bg-[#F2C33C] px-6 py-3 text-base font-bold text-[#202124] border-[1.5px] border-[#202124] shadow-[3px_3px_0_#202124] hover:bg-[#f5cb52] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
+              className="min-h-[48px] max-w-full inline-flex items-center justify-center rounded-[14px] bg-[#F2C33C] px-5 sm:px-6 py-3 text-base font-bold text-[#202124] border-[1.5px] border-[#202124] shadow-[3px_3px_0_#202124] hover:bg-[#f5cb52] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all text-center leading-snug focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
             >
               ไปหน้าเล่นเพื่อเริ่มเขียน
             </button>
@@ -309,7 +309,7 @@ export function WorksView({
                       )}
                     </button>
 
-                    <div className="ml-auto flex items-center gap-2">
+                    <div className="ml-auto flex flex-wrap items-center gap-2">
                       {isConfirmingDelete ? (
                         <>
                           <button

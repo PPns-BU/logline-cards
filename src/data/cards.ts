@@ -186,7 +186,7 @@ export const CARD_DECKS: Record<DeckKey, string[]> = {
 export const CHECKLIST_ITEMS = [
   { id: 'visual', label: 'นึกภาพตัวละครออกไหม' },
   { id: 'action', label: 'เห็นการกระทำไหม' },
-  { id: 'urgency', label: 'รู้ไหมว่าทำไมต้องรีบ' },
+  { id: 'urgency', label: 'รู้ไหมว่าทำไมต้องรีบ และถ้าพลาดจะเสียอะไร' },
   { id: 'conflict', label: 'เห็นไหมว่าใครหรืออะไรขวางอยู่' },
   { id: 'curiosity', label: 'อยากรู้ไหมว่าจะจบยังไง' },
 ] as const;

@@ -4,7 +4,7 @@
  */
 
 import { BellRing, Pause, Play, Timer } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import budcLogo from './assets/budc-logo.png';
 import c4Building from './assets/c4-building.webp';
 import { C4Pattern } from './components/C4Pattern';
@@ -24,6 +24,24 @@ import type {
 import { createDeckBag, drawFromBag, parsePromptCode, type DeckBags } from './utils/deck';
 import { playTimeUpChime, prepareTimerAudio } from './utils/sound';
 import { formatThaiDateBE, loadSavedWorks, saveWorksToStorage } from './utils/storage';
+
+const HELP_SEEN_STORAGE_KEY = 'logline_card_game_help_seen_v1';
+
+function readHelpSeen(): boolean {
+  try {
+    return window.localStorage.getItem(HELP_SEEN_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeHelpSeen(): void {
+  try {
+    window.localStorage.setItem(HELP_SEEN_STORAGE_KEY, '1');
+  } catch {
+    // Ignore storage write errors
+  }
+}
 
 function createInitialGame() {
   const mode: CardMode = 'free';
@@ -45,7 +63,7 @@ function createInitialGame() {
       but: createDeckBag('but', mode, cards.but),
       genre: createDeckBag('genre', mode, cards.genre),
     };
-    return { bags, cards, includeGenre };
+    return { bags, cards, includeGenre, openedWithValidCode: true };
   }
 
   const whenBag = createDeckBag('when', mode);
@@ -71,7 +89,7 @@ function createInitialGame() {
     genre: null,
   };
 
-  return { bags, cards, includeGenre: false };
+  return { bags, cards, includeGenre: false, openedWithValidCode: false };
 }
 
 export default function App() {
@@ -123,10 +141,66 @@ export default function App() {
     activeTab === 'play' && isTimerActive && isTimerOutOfView;
   const mobileTimerColor = getTimerColor(secondsLeft, isTimeUp, timerOption);
 
+  // HowToPlay collapsible state
+  const [isHelpOpen, setIsHelpOpen] = useState<boolean>(
+    () => !initialRef.current!.openedWithValidCode && !readHelpSeen()
+  );
+
+  // Header overflow measurement refs & state
+  const headerRowRef = useRef<HTMLDivElement | null>(null);
+  const headerLogoRef = useRef<HTMLImageElement | null>(null);
+  const headerNavRef = useRef<HTMLElement | null>(null);
+  const headerBrandRef = useRef<HTMLSpanElement | null>(null);
+  const [showBrandLabel, setShowBrandLabel] = useState(true);
+  const [canFitMobileHeaderTimer, setCanFitMobileHeaderTimer] = useState(true);
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 640
+  );
+
   // Saved works state
   const [initialStorage] = useState(() => loadSavedWorks());
   const [works, setWorks] = useState<SavedLogline[]>(initialStorage.works);
   const [storageAvailable, setStorageAvailable] = useState<boolean>(initialStorage.available);
+
+  useLayoutEffect(() => {
+    const updateHeaderFit = () => {
+      const row = headerRowRef.current;
+      const logo = headerLogoRef.current;
+      const nav = headerNavRef.current;
+      if (!row || !logo || !nav) {
+        return;
+      }
+
+      const mobile = window.innerWidth < 640;
+      setIsMobileViewport(mobile);
+
+      const rowStyle = window.getComputedStyle(row);
+      const padLeft = parseFloat(rowStyle.paddingLeft) || 0;
+      const padRight = parseFloat(rowStyle.paddingRight) || 0;
+      const innerWidth = row.clientWidth - padLeft - padRight;
+      const remaining = innerWidth - logo.offsetWidth - nav.offsetWidth - 16;
+
+      const brandWidth = headerBrandRef.current?.scrollWidth ?? 160;
+      setShowBrandLabel(remaining >= brandWidth + 6);
+      setCanFitMobileHeaderTimer(remaining >= 88);
+    };
+
+    updateHeaderFit();
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateHeaderFit);
+      if (headerRowRef.current) observer.observe(headerRowRef.current);
+      if (headerNavRef.current) observer.observe(headerNavRef.current);
+      if (headerBrandRef.current) observer.observe(headerBrandRef.current);
+    }
+    window.addEventListener('resize', updateHeaderFit);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateHeaderFit);
+    };
+  }, [works.length, activeTab, showMobileHeaderTimer]);
 
   useEffect(() => {
     if (!isTimerRunning) {
@@ -270,6 +344,21 @@ export default function App() {
     }));
   };
 
+  const handleToggleHelp = () => {
+    setIsHelpOpen((prev) => {
+      const next = !prev;
+      if (!next) {
+        writeHelpSeen();
+      }
+      return next;
+    });
+  };
+
+  const handleCloseHelp = () => {
+    setIsHelpOpen(false);
+    writeHelpSeen();
+  };
+
   const handleSelectTimerOption = (option: TimerOption) => {
     setTimerOption(option);
     setIsTimerRunning(false);
@@ -374,34 +463,36 @@ export default function App() {
     <div className="min-h-screen bg-[#F5F3EE] text-[#202124] flex flex-col">
       {/* A) Sticky Top Bar (56px mobile / 64px from 640px up) */}
       <header className="sticky top-0 z-30 bg-[#F5F3EE] border-b border-[#D5D3CD]">
-        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div
+          ref={headerRowRef}
+          className="max-w-[1360px] mx-auto px-[8px] sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-[6px] sm:gap-4"
+        >
+          <div className="relative flex items-center gap-[6px] sm:gap-3 min-w-0 flex-1 overflow-hidden">
             <img
+              ref={headerLogoRef}
               src={budcLogo}
               alt="BUDC"
               width={256}
               height={256}
-              className={`w-9 h-9 sm:w-11 sm:h-11 aspect-square shrink-0 object-contain rounded-md ${
-                showMobileHeaderTimer ? 'hidden min-[410px]:block sm:block' : 'block'
-              }`}
+              className="w-[34px] h-[34px] min-[360px]:w-[36px] min-[360px]:h-[36px] sm:w-[44px] sm:h-[44px] aspect-square shrink-0 object-contain rounded-md block"
             />
 
-            {/* Small brand label (replaced on mobile when mini timer appears) */}
-            <div
-              className={`min-w-0 ${
-                showMobileHeaderTimer ? 'hidden sm:block' : 'block'
-              }`}
+            {/* Brand label: automatically hides before it can ever touch the tabs */}
+            <span
+              ref={headerBrandRef}
+              aria-hidden={!showBrandLabel || (showMobileHeaderTimer && isMobileViewport)}
+              className={
+                showBrandLabel && !(showMobileHeaderTimer && isMobileViewport)
+                  ? 'text-[12px] sm:text-sm font-semibold tracking-wide text-[#202124] whitespace-nowrap'
+                  : 'invisible pointer-events-none absolute left-0 top-0 text-[12px] sm:text-sm font-semibold tracking-wide whitespace-nowrap'
+              }
             >
-              <span className="inline min-[400px]:hidden text-[12px] font-semibold tracking-wider text-[#202124] whitespace-nowrap">
-                LOGLINE CARDS
-              </span>
-              <span className="hidden min-[400px]:inline text-[13px] sm:text-sm font-semibold tracking-wide text-[#202124] whitespace-nowrap">
-                LOGLINE CARDS by BUDC
-              </span>
-            </div>
+              <span className="inline min-[400px]:hidden">LOGLINE CARDS</span>
+              <span className="hidden min-[400px]:inline">LOGLINE CARDS by BUDC</span>
+            </span>
 
-            {/* Mobile Header Mini Timer (< 640px only, replaces small label temporarily without changing header height) */}
-            {showMobileHeaderTimer && (
+            {/* Mobile Header Mini Timer (< 640px only, shown only if room fits cleanly beside logo + nav) */}
+            {showMobileHeaderTimer && canFitMobileHeaderTimer && (
               <div
                 role="region"
                 aria-label="ตัวจับเวลาในแถบหัวเรื่อง"
@@ -418,10 +509,10 @@ export default function App() {
                 ) : (
                   <>
                     <div
-                      className="inline-flex items-center gap-1 text-base font-bold tabular-nums whitespace-nowrap"
+                      className="inline-flex items-center gap-1 text-sm min-[380px]:text-base font-bold tabular-nums whitespace-nowrap"
                       style={{ color: mobileTimerColor }}
                     >
-                      <Timer className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <Timer className="hidden min-[380px]:block w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>{formatClock(secondsLeft)}</span>
                     </div>
 
@@ -453,14 +544,15 @@ export default function App() {
           </div>
 
           <nav
+            ref={headerNavRef}
             aria-label="เมนูหลัก"
-            className="flex items-center gap-1 sm:gap-1.5 rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] p-0.5 sm:p-1 shrink-0"
+            className="flex items-center gap-[4px] sm:gap-1.5 rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] p-[2px] sm:p-1 shrink-0"
           >
             <button
               type="button"
               onClick={() => setActiveTab('play')}
               aria-current={activeTab === 'play' ? 'page' : undefined}
-              className={`min-h-[44px] px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+              className={`min-h-[44px] min-w-[44px] px-[8px] sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
                 activeTab === 'play'
                   ? 'bg-[#202124] text-white'
                   : 'text-[#202124] hover:bg-white'
@@ -472,7 +564,7 @@ export default function App() {
               type="button"
               onClick={() => setActiveTab('works')}
               aria-current={activeTab === 'works' ? 'page' : undefined}
-              className={`min-h-[44px] px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
+              className={`min-h-[44px] min-w-[44px] px-[8px] sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
                 activeTab === 'works'
                   ? 'bg-[#202124] text-white'
                   : 'text-[#202124] hover:bg-white'
@@ -522,6 +614,7 @@ export default function App() {
             secondsLeft={secondsLeft}
             isTimerRunning={isTimerRunning}
             isTimeUp={isTimeUp}
+            isHelpOpen={isHelpOpen}
             feedback={feedback}
             onDrawAll={handleDrawAll}
             onRedrawSingle={handleRedrawSingle}
@@ -538,6 +631,8 @@ export default function App() {
             onSaveLogline={handleSaveLogline}
             onGoToWorks={() => setActiveTab('works')}
             onTimerOutOfViewChange={setIsTimerOutOfView}
+            onToggleHelp={handleToggleHelp}
+            onCloseHelp={handleCloseHelp}
           />
         ) : (
           <WorksView

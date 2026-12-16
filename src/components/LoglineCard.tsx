@@ -73,14 +73,14 @@ export function LoglineCard({
           <article
             className={`card-face flex h-full flex-col overflow-hidden rounded-[20px] bg-white text-[#202124] shadow-[4px_4px_0_#202124] ${
               isGenreBar
-                ? 'min-h-[112px] sm:min-h-0 sm:flex-row sm:items-stretch'
-                : 'min-h-[120px] sm:min-h-[225px] lg:min-h-[256px]'
+                ? 'min-h-[88px] sm:min-h-0 sm:flex-row sm:items-stretch'
+                : 'min-h-[92px] sm:min-h-[225px] lg:min-h-[256px]'
             } ${isLocked ? 'border-[3px]' : 'border-[1.5px] border-[#202124]'}`}
             style={isLocked ? { borderColor: cardColor } : undefined}
           >
             {/* Colored Deck Header Bar */}
             <header
-              className={`flex items-center justify-between gap-2 px-3 py-1 sm:px-4 sm:py-3 shrink-0 ${
+              className={`flex items-center justify-between gap-2 px-2.5 py-0.5 sm:px-4 sm:py-3 shrink-0 ${
                 isGenreBar ? 'sm:w-52 lg:w-60' : ''
               }`}
               style={{ backgroundColor: cardColor, color: onColor }}
@@ -164,7 +164,7 @@ export function LoglineCard({
 
             {/* Card Prompt Content */}
             <div
-              className={`flex flex-1 items-center px-4 py-3 sm:px-5 ${
+              className={`flex flex-1 items-center px-3.5 py-2.5 sm:px-5 ${
                 isGenreBar
                   ? 'justify-center sm:justify-start sm:py-3 text-center sm:text-left'
                   : 'justify-center sm:py-6 lg:py-7 text-center'
@@ -173,8 +173,8 @@ export function LoglineCard({
               <p
                 className={`font-semibold text-[#202124] ${
                   isGenreBar
-                    ? 'text-[20px] sm:text-[19px] lg:text-[24px] leading-[1.5]'
-                    : 'text-[20px] sm:text-[18px] md:text-[19px] lg:text-[26px] xl:text-[28px] leading-[1.55]'
+                    ? 'text-[1.125rem] sm:text-[1.1875rem] lg:text-[1.5rem] leading-[1.5]'
+                    : 'text-[1.125rem] md:text-[1.1875rem] lg:text-[1.625rem] xl:text-[1.75rem] leading-[1.55]'
                 }`}
               >
                 <ThaiText text={text} />

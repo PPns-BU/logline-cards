@@ -1,5 +1,6 @@
 import { BellRing, ChevronDown, Pause, Play, RotateCcw, Timer } from 'lucide-react';
 import type { TimerOption } from '../types';
+import { useLang } from '../i18n';
 
 interface TimerControlProps {
   timerOption: TimerOption;
@@ -45,6 +46,7 @@ export function TimerControl({
   onPause,
   onReset,
 }: TimerControlProps) {
+  const { L } = useLang();
   const isNoTimer = timerOption === 'none';
   const timerColor = isNoTimer
     ? '#202124'
@@ -60,7 +62,7 @@ export function TimerControl({
         {/* Mobile (< 640px): Native select (min-h 44px, >=16px font to prevent iOS zoom) */}
         <div className="relative flex sm:hidden items-center shrink-0 max-w-full">
           <select
-            aria-label="เลือกเวลาจับเวลา"
+            aria-label={L("เลือกเวลาจับเวลา", "Choose a timer")}
             value={String(timerOption)}
             onChange={(e) => {
               const val = e.target.value;
@@ -68,9 +70,9 @@ export function TimerControl({
             }}
             className="min-h-[44px] appearance-none rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] pl-3 pr-8 py-1.5 text-[max(16px,1rem)] font-semibold text-[#202124] focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
           >
-            <option value="none">ไม่จับเวลา</option>
-            <option value="3">3 นาที</option>
-            <option value="5">5 นาที</option>
+            <option value="none">{L("ไม่จับเวลา", "No timer")}</option>
+            <option value="3">{L("3 นาที", "3 min")}</option>
+            <option value="5">{L("5 นาที", "5 min")}</option>
           </select>
           <ChevronDown
             className="pointer-events-none absolute right-2.5 w-4 h-4 text-[#202124]"
@@ -81,7 +83,7 @@ export function TimerControl({
         {/* Tablet/Desktop (>= 640px): Three duration buttons */}
         <div
           role="group"
-          aria-label="เลือกเวลาจับเวลา"
+          aria-label={L("เลือกเวลาจับเวลา", "Choose a timer")}
           className="hidden sm:flex items-center gap-1 rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] p-1 shrink-0"
         >
           <button
@@ -93,7 +95,7 @@ export function TimerControl({
                 : 'text-[#202124] hover:bg-white'
             }`}
           >
-            ไม่จับเวลา
+            {L("ไม่จับเวลา", "No timer")}
           </button>
           <button
             type="button"
@@ -104,7 +106,7 @@ export function TimerControl({
                 : 'text-[#202124] hover:bg-white'
             }`}
           >
-            3 นาที
+            {L("3 นาที", "3 min")}
           </button>
           <button
             type="button"
@@ -115,7 +117,7 @@ export function TimerControl({
                 : 'text-[#202124] hover:bg-white'
             }`}
           >
-            5 นาที
+            {L("5 นาที", "5 min")}
           </button>
         </div>
 
@@ -139,7 +141,7 @@ export function TimerControl({
                   aria-hidden="true"
                 />
               )}
-              <span>{isTimeUp ? 'หมดเวลา' : formatClock(secondsLeft)}</span>
+              <span>{isTimeUp ? L("หมดเวลา", "Time's up") : formatClock(secondsLeft)}</span>
             </div>
 
             {/* Start / Pause & Reset Buttons */}
@@ -149,7 +151,7 @@ export function TimerControl({
                   type="button"
                   onClick={onStart}
                   disabled={isTimeUp && secondsLeft === 0}
-                  aria-label="เริ่มจับเวลา"
+                  aria-label={L("เริ่มจับเวลา", "Start timer")}
                   className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-2 sm:px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
                     isTimeUp && secondsLeft === 0
                       ? 'bg-[#ECEAE5] text-[#60636A]/60 border border-[#D5D3CD] cursor-not-allowed'
@@ -157,29 +159,29 @@ export function TimerControl({
                   }`}
                 >
                   <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline">เริ่ม</span>
+                  <span className="hidden sm:inline">{L("เริ่ม", "Start")}</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={onPause}
-                  aria-label="หยุดจับเวลา"
+                  aria-label={L("หยุดจับเวลา", "Pause timer")}
                   className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] px-2 sm:px-3.5 py-2 text-sm font-semibold text-[#202124] hover:bg-[#E2DFD8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                 >
                   <Pause className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline">หยุด</span>
+                  <span className="hidden sm:inline">{L("หยุด", "Pause")}</span>
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={onReset}
-                aria-label="รีเซ็ตเวลา"
-                title="รีเซ็ตเวลา"
+                aria-label={L("รีเซ็ตเวลา", "Reset timer")}
+                title={L("รีเซ็ตเวลา", "Reset timer")}
                 className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-[#D5D3CD] px-2 sm:px-3 py-2 text-sm font-semibold text-[#202124] hover:bg-[#ECEAE5] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
               >
                 <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">รีเซ็ต</span>
+                <span className="hidden sm:inline">{L("รีเซ็ต", "Reset")}</span>
               </button>
             </div>
           </>

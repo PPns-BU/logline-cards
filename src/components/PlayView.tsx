@@ -24,7 +24,10 @@ import { HowToPlay } from './HowToPlay';
 import { LoglineCard } from './LoglineCard';
 import { QrShareModal } from './QrShareModal';
 import { ThaiText } from './ThaiText';
+import { CardText } from './CardText';
+import { cardToEnglish } from '../data/cardsEn';
 import { formatClock, getTimerColor, TimerControl } from './TimerControl';
+import { useLang } from '../i18n';
 
 interface PlayViewProps {
   cards: DrawnCards;
@@ -117,6 +120,7 @@ export function PlayView({
   onToggleHelp,
   onCloseHelp,
 }: PlayViewProps) {
+  const { L, deckTitle } = useLang();
   const charCount = loglineText.length;
   const drawButtonRef = useRef<HTMLButtonElement | null>(null);
   const shareQrButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -337,7 +341,7 @@ export function PlayView({
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-2 flex justify-end">
             <div
               role="region"
-              aria-label="แถบจับเวลาย่อ"
+              aria-label={L("แถบจับเวลาย่อ", "Compact timer")}
               className="pointer-events-auto inline-flex items-center gap-3 rounded-xl border border-[#D5D3CD] bg-white px-3.5 py-1.5 shadow-[3px_3px_0_#202124]"
             >
               {isTimeUp ? (
@@ -346,7 +350,7 @@ export function PlayView({
                   style={{ color: '#C93632' }}
                 >
                   <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>หมดเวลา เขียนต่อได้</span>
+                  <span>{L("หมดเวลา เขียนต่อได้", "Time's up, keep writing")}</span>
                 </div>
               ) : (
                 <>
@@ -363,22 +367,22 @@ export function PlayView({
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={onPauseTimer}
-                      aria-label="หยุดจับเวลา"
+                      aria-label={L("หยุดจับเวลา", "Pause timer")}
                       className="min-h-[38px] inline-flex items-center gap-1 rounded-lg bg-[#ECEAE5] border border-[#D5D3CD] px-2.5 py-1 text-sm font-semibold text-[#202124] hover:bg-[#E2DFD8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                     >
                       <Pause className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>หยุด</span>
+                      <span>{L("หยุด", "Pause")}</span>
                     </button>
                   ) : (
                     <button
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={onStartTimer}
-                      aria-label="เริ่มต่อ"
+                      aria-label={L("เริ่มต่อ", "Resume")}
                       className="min-h-[38px] inline-flex items-center gap-1 rounded-lg bg-[#2466A5] border border-[#202124] px-2.5 py-1 text-sm font-semibold text-white hover:bg-[#1e578e] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                     >
                       <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>เริ่มต่อ</span>
+                      <span>{L("เริ่มต่อ", "Resume")}</span>
                     </button>
                   )}
                 </>
@@ -397,14 +401,14 @@ export function PlayView({
 
       {/* แถวขั้นตอน 1 — 2 — 3 */}
       <div
-        aria-label="ขั้นตอนการเล่น"
+        aria-label={L("ขั้นตอนการเล่น", "Steps")}
         className="flex flex-wrap items-center gap-x-2 gap-y-1 py-0.5 text-xs sm:text-sm font-semibold text-[#202124]"
       >
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#F2C33C] text-[#202124] border border-[#202124] text-xs font-bold leading-none shrink-0">
             1
           </span>
-          <span>สร้างโจทย์</span>
+          <span>{L("สร้างโจทย์", "Get a prompt")}</span>
         </span>
         <span aria-hidden="true" className="text-[#60636A]">
           —
@@ -413,7 +417,7 @@ export function PlayView({
           <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#F2C33C] text-[#202124] border border-[#202124] text-xs font-bold leading-none shrink-0">
             2
           </span>
-          <span>เขียน</span>
+          <span>{L("เขียน", "Write")}</span>
         </span>
         <span aria-hidden="true" className="text-[#60636A]">
           —
@@ -422,13 +426,13 @@ export function PlayView({
           <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#F2C33C] text-[#202124] border border-[#202124] text-xs font-bold leading-none shrink-0">
             3
           </span>
-          <span>ตรวจสอบ</span>
+          <span>{L("ตรวจสอบ", "Check")}</span>
         </span>
       </div>
 
       {/* 1. สุ่ม + แนวเรื่อง + โหมดการ์ด + ตัวจับเวลา */}
       <section
-        aria-label="ควบคุมการสุ่มการ์ด โหมด และเวลา"
+        aria-label={L("ควบคุมการสุ่มการ์ด โหมด และเวลา", "Draw, mode and timer controls")}
         className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-2.5 sm:gap-3"
       >
         <div className="flex flex-wrap items-start gap-2 sm:gap-2.5 min-w-0">
@@ -439,7 +443,7 @@ export function PlayView({
             className="scroll-mt-20 min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-[14px] bg-[#F2C33C] px-3.5 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-[#202124] border-[1.5px] border-[#202124] shadow-[3px_3px_0_#202124] hover:bg-[#f5cb52] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
           >
             <Dices className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" aria-hidden="true" />
-            <span>สุ่มการ์ด</span>
+            <span>{L("สุ่มการ์ด", "Draw cards")}</span>
           </button>
 
           <button
@@ -453,9 +457,9 @@ export function PlayView({
             }`}
           >
             <Clapperboard className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="sm:hidden">แนวเรื่อง</span>
+            <span className="sm:hidden">{L("แนวเรื่อง", "Genre")}</span>
             <span className="hidden sm:inline">
-              {includeGenre ? 'เปิดแนวเรื่องอยู่' : 'เพิ่มกองแนวเรื่อง'}
+              {includeGenre ? L('เปิดแนวเรื่องอยู่', 'Genre on') : L('เพิ่มกองแนวเรื่อง', 'Add genre card')}
             </span>
           </button>
 
@@ -463,7 +467,7 @@ export function PlayView({
           <div className="w-full sm:w-auto flex flex-row flex-wrap sm:flex-col items-center sm:items-start gap-x-2.5 gap-y-1 sm:gap-0 min-w-0 max-w-full">
             <div
               role="group"
-              aria-label="เลือกโหมดการ์ด"
+              aria-label={L("เลือกโหมดการ์ด", "Choose card mode")}
               className="flex items-center gap-0.5 sm:gap-1 rounded-[14px] bg-[#ECEAE5] border border-[#D5D3CD] p-0.5 sm:p-1 shrink-0"
             >
               <button
@@ -476,7 +480,7 @@ export function PlayView({
                     : 'text-[#202124] hover:bg-white'
                 }`}
               >
-                อิสระ
+                {L("อิสระ", "Free")}
               </button>
               <button
                 type="button"
@@ -488,7 +492,7 @@ export function PlayView({
                     : 'text-[#202124] hover:bg-white'
                 }`}
               >
-                สมจริง
+                {L("สมจริง", "Realistic")}
               </button>
             </div>
             <p
@@ -498,8 +502,8 @@ export function PlayView({
               <ThaiText
                 text={
                   cardMode === 'free'
-                    ? 'เปิดจินตนาการ ทุกอย่างเป็นไปได้'
-                    : 'เรื่องราวที่อาจเกิดขึ้นในชีวิตจริง'
+                    ? L('เปิดจินตนาการ ทุกอย่างเป็นไปได้', 'Let your imagination run: anything goes')
+                    : L('เรื่องราวที่อาจเกิดขึ้นในชีวิตจริง', 'Stories that could happen in real life')
                 }
               />
             </p>
@@ -521,7 +525,7 @@ export function PlayView({
       </section>
 
       {/* 2. การ์ด 3 ใบหลัก + แถบแนวเรื่อง + รหัสโจทย์ */}
-      <section aria-label="การ์ดโจทย์ Logline" className="space-y-3 sm:space-y-4">
+      <section aria-label={L("การ์ดโจทย์ Logline", "Logline prompt cards")} className="space-y-3 sm:space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 items-stretch">
           <LoglineCard
             deckKey="when"
@@ -566,7 +570,7 @@ export function PlayView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-baseline gap-2.5 min-w-0">
               <span className="text-sm font-semibold text-[#202124] whitespace-nowrap shrink-0">
-                รหัสโจทย์
+                {L("รหัสโจทย์", "Prompt code")}
               </span>
               <span className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-wider tabular-nums text-[#202124] border-b-[3px] border-[#D6A315] pb-0.5 whitespace-nowrap">
                 {promptCode}
@@ -577,7 +581,7 @@ export function PlayView({
               <button
                 type="button"
                 onClick={handleCopyPromptCode}
-                aria-label="คัดลอกรหัสโจทย์"
+                aria-label={L("คัดลอกรหัสโจทย์", "Copy prompt code")}
                 className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3.5 py-2 text-[0.8125rem] sm:text-sm font-semibold border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
                   isCodeCopied
                     ? 'bg-[#202124] text-white border-[#202124]'
@@ -587,14 +591,14 @@ export function PlayView({
                 {isCodeCopied ? (
                   <>
                     <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span className="sm:hidden">แล้ว</span>
-                    <span className="hidden sm:inline">คัดลอกแล้ว</span>
+                    <span className="sm:hidden">{L("แล้ว", "Copied")}</span>
+                    <span className="hidden sm:inline">{L("คัดลอกแล้ว", "Copied")}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span className="sm:hidden">คัดลอก</span>
-                    <span className="hidden sm:inline">คัดลอกรหัส</span>
+                    <span className="sm:hidden">{L("คัดลอก", "Copy")}</span>
+                    <span className="hidden sm:inline">{L("คัดลอกรหัส", "Copy code")}</span>
                   </>
                 )}
               </button>
@@ -606,7 +610,7 @@ export function PlayView({
                   setCodeError(null);
                 }}
                 aria-expanded={isCodeInputOpen}
-                aria-label="ใส่รหัสโจทย์"
+                aria-label={L("ใส่รหัสโจทย์", "Enter prompt code")}
                 className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3.5 py-2 text-[0.8125rem] sm:text-sm font-semibold border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
                   isCodeInputOpen
                     ? 'bg-[#202124] text-white border-[#202124]'
@@ -614,19 +618,19 @@ export function PlayView({
                 }`}
               >
                 <Hash className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="sm:hidden">ใส่รหัส</span>
-                <span className="hidden sm:inline">ใส่รหัสโจทย์</span>
+                <span className="sm:hidden">{L("ใส่รหัส", "Enter code")}</span>
+                <span className="hidden sm:inline">{L("ใส่รหัสโจทย์", "Enter prompt code")}</span>
               </button>
 
               <button
                 ref={shareQrButtonRef}
                 type="button"
                 onClick={() => setIsQrOpen(true)}
-                aria-label="แชร์โจทย์ด้วย QR"
+                aria-label={L("แชร์โจทย์ด้วย QR", "Share prompt as QR")}
                 className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3.5 py-2 text-[0.8125rem] sm:text-sm font-semibold border bg-white text-[#202124] border-[#D5D3CD] hover:bg-[#ECEAE5] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
               >
                 <QrCode className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>แชร์ QR</span>
+                <span>{L("แชร์ QR", "Share QR")}</span>
               </button>
             </div>
           </div>
@@ -641,8 +645,8 @@ export function PlayView({
                     setCodeDraft(e.target.value);
                     if (codeError) setCodeError(null);
                   }}
-                  placeholder="กรอกรหัส เช่น 12-05-20 หรือ 12 05 20 03"
-                  aria-label="กรอกรหัสโจทย์"
+                  placeholder={L("กรอกรหัส เช่น 12-05-20 หรือ 12 05 20 03", "Enter a code, e.g. 12-05-20 or 12 05 20 03")}
+                  aria-label={L("กรอกรหัสโจทย์", "Prompt code input")}
                   className="flex-1 min-h-[44px] rounded-xl bg-white border border-[#7B7E84] px-3.5 py-2 text-[16px] text-[#202124] placeholder:text-[#60636A] focus:outline-none focus:border-[#2466A5] focus:ring-2 focus:ring-[#2466A5]/25"
                 />
                 <div className="flex items-center gap-2 shrink-0">
@@ -650,7 +654,7 @@ export function PlayView({
                     type="submit"
                     className="min-h-[44px] min-w-[44px] flex-1 sm:flex-none inline-flex items-center justify-center rounded-xl bg-[#202124] border border-[#202124] px-4 py-2 text-sm font-bold text-white hover:bg-[#323438] transition-colors whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                   >
-                    ใช้รหัส
+                    {L("ใช้รหัส", "Use code")}
                   </button>
                   <button
                     type="button"
@@ -661,7 +665,7 @@ export function PlayView({
                     }}
                     className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] px-3.5 py-2 text-sm font-semibold text-[#202124] hover:bg-[#E2DFD8] transition-colors whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                   >
-                    ยกเลิก
+                    {L("ยกเลิก", "Cancel")}
                   </button>
                 </div>
               </div>
@@ -679,10 +683,10 @@ export function PlayView({
         {/* โครงเปล่า + ข้อความชวนคิด (ซ่อนต่ำกว่า 640px เพราะย้ายไปอยู่ในแผงวิธีเล่นแล้ว) */}
         <div className="hidden sm:flex flex-row items-center justify-between gap-2 rounded-2xl bg-[#ECEAE5] border border-[#D5D3CD] px-4 py-3">
           <p className="text-lg font-bold text-[#2466A5]">
-            เมื่อ... ต้อง... แต่...
+            {L("เมื่อ... ต้อง... แต่...", "When… must… but…")}
           </p>
           <p className="text-sm text-[#202124]">
-            การ์ดเป็นแค่จุดเริ่ม เปลี่ยนรายละเอียดและเขียนด้วยคำของตัวเองได้เลย
+            {L("การ์ดเป็นแค่จุดเริ่ม เปลี่ยนรายละเอียดและเขียนด้วยคำของตัวเองได้เลย", "The cards are just a starting point. Change the details and write it in your own words.")}
           </p>
         </div>
       </section>
@@ -691,7 +695,7 @@ export function PlayView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start pt-1 sm:pt-0">
         {/* 3. ช่องเขียน Logline */}
         <section
-          aria-label="เขียน Logline ของคุณ"
+          aria-label={L("เขียน Logline ของคุณ", "Write your logline")}
           className="lg:col-span-7 rounded-2xl bg-white border border-[#D5D3CD] p-4 sm:p-5 space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -703,17 +707,17 @@ export function PlayView({
                 2
               </span>
               <PencilLine className="w-5 h-5 text-[#2466A5] shrink-0" aria-hidden="true" />
-              <span>เขียน Logline ของคุณ</span>
+              <span>{L("เขียน Logline ของคุณ", "Write your logline")}</span>
             </label>
             <span className="text-sm font-medium text-[#60636A] tabular-nums whitespace-nowrap shrink-0">
-              {charCount} ตัวอักษร
+              {charCount} {L('ตัวอักษร', 'characters')}
             </span>
           </div>
 
           {/* สรุปการ์ดที่สุ่มได้แบบย่อ แยกบรรทัดละกองพร้อมสีประจำกอง */}
           <div
             ref={summaryRef}
-            aria-label="การ์ดที่สุ่มได้ในรอบนี้"
+            aria-label={L("การ์ดที่สุ่มได้ในรอบนี้", "Cards drawn this round")}
             className="rounded-xl bg-[#F5F3EE] border border-[#D5D3CD] px-3.5 py-2.5 space-y-1.5 text-sm sm:text-base"
           >
             {summaryRows.map(({ key, text }) => {
@@ -728,10 +732,10 @@ export function PlayView({
                     aria-hidden="true"
                   />
                   <span className="font-bold text-[#202124] shrink-0">
-                    {meta.title}:
+                    {deckTitle(key)}:
                   </span>
                   <span className="text-[#202124]">
-                    <ThaiText text={text} />
+                    <CardText text={text} />
                   </span>
                 </div>
               );
@@ -748,7 +752,7 @@ export function PlayView({
                   style={{ color: '#C93632' }}
                 >
                   <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>หมดเวลา</span>
+                  <span>{L("หมดเวลา", "Time's up")}</span>
                 </div>
               ) : (
                 <div
@@ -765,7 +769,7 @@ export function PlayView({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={isTimerRunning ? onPauseTimer : onStartTimer}
                 disabled={isTimeUp && secondsLeft === 0}
-                aria-label={isTimerRunning ? 'หยุดจับเวลา' : 'เริ่มจับเวลา'}
+                aria-label={isTimerRunning ? L('หยุดจับเวลา', 'Pause timer') : L('เริ่มจับเวลา', 'Start timer')}
                 className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
                   isTimeUp && secondsLeft === 0
                     ? 'bg-[#ECEAE5] text-[#60636A]/60 border border-[#D5D3CD] cursor-not-allowed'
@@ -780,7 +784,7 @@ export function PlayView({
                   <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
                 )}
                 <span className="hidden sm:inline">
-                  {isTimerRunning ? 'หยุด' : 'เริ่ม'}
+                  {isTimerRunning ? L('หยุด', 'Pause') : L('เริ่ม', 'Start')}
                 </span>
               </button>
             </div>
@@ -792,7 +796,7 @@ export function PlayView({
               className="flex items-center gap-2 rounded-xl bg-[#C93632]/10 border border-[#C93632] px-3.5 py-2.5 text-sm font-semibold text-[#C93632]"
             >
               <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>หมดเวลา — ยังเขียนต่อและบันทึกผลงานได้นะ</span>
+              <span>{L("หมดเวลา — ยังเขียนต่อและบันทึกผลงานได้นะ", "Time's up — you can still keep writing and save your work")}</span>
             </div>
           )}
 
@@ -804,13 +808,13 @@ export function PlayView({
             onFocus={handleEditorFocus}
             onBlur={handleEditorBlur}
             rows={5}
-            placeholder="ลองเล่าทั้งเรื่องใน 1 ประโยค เช่น เมื่อ... ต้อง... แต่..."
+            placeholder={L("ลองเล่าทั้งเรื่องใน 1 ประโยค เช่น เมื่อ... ต้อง... แต่...", "Tell the whole story in 1 sentence, e.g. When… must… but…")}
             className="w-full scroll-mt-20 rounded-xl bg-white border border-[#7B7E84] px-4 py-3 text-[16px] leading-[1.6] text-[#202124] placeholder:text-[#60636A] focus:outline-none focus:border-[#2466A5] focus:ring-2 focus:ring-[#2466A5]/25 overflow-y-auto h-[120px] min-h-[120px] resize-none sm:h-auto sm:min-h-[150px] sm:resize-y"
           />
 
           {charCount > 250 && (
             <p className="text-xs sm:text-sm text-[#60636A] leading-[1.5]">
-              เริ่มยาวแล้ว ลองเหลือแค่เรื่องหลักใน 1 ประโยค
+              {L("เริ่มยาวแล้ว ลองเหลือแค่เรื่องหลักใน 1 ประโยค", "Getting long. Try keeping just the main story in 1 sentence.")}
             </p>
           )}
         </section>
@@ -818,7 +822,7 @@ export function PlayView({
         {/* 4. ตรวจสอบ & 5. บันทึก */}
         <div className="lg:col-span-5 space-y-4">
           <section
-            aria-label="ตรวจสอบก่อนบันทึก"
+            aria-label={L("ตรวจสอบก่อนบันทึก", "Check before saving")}
             className="rounded-2xl bg-white border border-[#D5D3CD] p-4 sm:p-5 space-y-3"
           >
             <div>
@@ -827,10 +831,10 @@ export function PlayView({
                   3
                 </span>
                 <ClipboardCheck className="w-5 h-5 text-[#2466A5] shrink-0" aria-hidden="true" />
-                <span>ตรวจสอบก่อนบันทึก</span>
+                <span>{L("ตรวจสอบก่อนบันทึก", "Check before saving")}</span>
               </h3>
               <p className="text-sm text-[#60636A] mt-0.5">
-                ช่วยเช็กความคิด ติ๊กไม่ครบก็บันทึกได้
+                {L("ช่วยเช็กความคิด ติ๊กไม่ครบก็บันทึกได้", "A quick self-check. You can save even if not every box is ticked.")}
               </p>
             </div>
 
@@ -863,7 +867,7 @@ export function PlayView({
                       {checked && <Check className="w-4 h-4 stroke-[3]" />}
                     </span>
                     <span className="text-sm sm:text-base font-medium leading-[1.5]">
-                      {item.label}
+                      {L(item.label, cardToEnglish(item.label))}
                     </span>
                   </label>
                 );
@@ -899,7 +903,7 @@ export function PlayView({
                     onClick={onGoToWorks}
                     className="text-sm font-bold underline underline-offset-4 text-[#202124] hover:text-[#2466A5] whitespace-nowrap shrink-0 min-h-[36px] px-1 rounded focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                   >
-                    ดูผลงาน
+                    {L("ดูผลงาน", "See my work")}
                   </button>
                 )}
               </div>
@@ -911,7 +915,7 @@ export function PlayView({
               className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 rounded-[14px] bg-[#2466A5] px-6 py-3 text-base font-bold text-white border-[1.5px] border-[#202124] shadow-[3px_3px_0_#202124] hover:bg-[#1e578e] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
             >
               <Save className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <span>บันทึก Logline</span>
+              <span>{L("บันทึก Logline", "Save logline")}</span>
             </button>
           </div>
         </div>

@@ -24,6 +24,8 @@ import type {
 import { createDeckBag, drawFromBag, parsePromptCode, type DeckBags } from './utils/deck';
 import { playTimeUpChime, prepareTimerAudio } from './utils/sound';
 import { formatThaiDateBE, loadSavedWorks, saveWorksToStorage } from './utils/storage';
+import { useLang } from './i18n';
+import { LangSwitch } from './components/LangSwitch';
 
 const HELP_SEEN_STORAGE_KEY = 'logline_card_game_help_seen_v1';
 
@@ -93,6 +95,7 @@ function createInitialGame() {
 }
 
 export default function App() {
+  const { L } = useLang();
   const initialRef = useRef<ReturnType<typeof createInitialGame> | null>(null);
   if (!initialRef.current) {
     initialRef.current = createInitialGame();
@@ -308,7 +311,7 @@ export default function App() {
   const handleApplyPromptCode = (rawCode: string): string | null => {
     const parsed = parsePromptCode(rawCode);
     if (!parsed) {
-      return 'ไม่พบรหัสนี้ ลองเช็กตัวเลขอีกครั้ง';
+      return L("ไม่พบรหัสนี้ ลองเช็กตัวเลขอีกครั้ง", "Code not found. Check the numbers and try again.");
     }
 
     setFeedback(null);
@@ -393,7 +396,7 @@ export default function App() {
     if (!trimmed) {
       setFeedback({
         type: 'error',
-        message: 'ลองเขียน Logline ก่อนนะ',
+        message: L("ลองเขียน Logline ก่อนนะ", "Write a logline first."),
       });
       return;
     }
@@ -418,7 +421,7 @@ export default function App() {
       setStorageAvailable(false);
       setFeedback({
         type: 'error',
-        message: 'ไม่สามารถบันทึกได้ เบราว์เซอร์อาจปิดการใช้งาน localStorage',
+        message: L("ไม่สามารถบันทึกได้ เบราว์เซอร์อาจปิดการใช้งาน localStorage", "Couldn't save. Your browser may have storage turned off."),
       });
       return;
     }
@@ -429,7 +432,7 @@ export default function App() {
     setChecklist({});
     setFeedback({
       type: 'success',
-      message: 'บันทึกผลงานเรียบร้อยแล้ว',
+      message: L("บันทึกผลงานเรียบร้อยแล้ว", "Saved to My work."),
     });
   };
 
@@ -495,7 +498,7 @@ export default function App() {
             {showMobileHeaderTimer && canFitMobileHeaderTimer && (
               <div
                 role="region"
-                aria-label="ตัวจับเวลาในแถบหัวเรื่อง"
+                aria-label={L("ตัวจับเวลาในแถบหัวเรื่อง", "Header timer")}
                 className="flex sm:hidden items-center gap-1 min-w-0 shrink-0"
               >
                 {isTimeUp ? (
@@ -504,7 +507,7 @@ export default function App() {
                     style={{ color: '#C93632' }}
                   >
                     <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>หมดเวลา</span>
+                    <span>{L("หมดเวลา", "Time's up")}</span>
                   </div>
                 ) : (
                   <>
@@ -521,7 +524,7 @@ export default function App() {
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={handlePauseTimer}
-                        aria-label="หยุดจับเวลา"
+                        aria-label={L("หยุดจับเวลา", "Pause timer")}
                         className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] text-[#202124] active:bg-[#E2DFD8] transition-colors shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                       >
                         <Pause className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -531,7 +534,7 @@ export default function App() {
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={handleStartTimer}
-                        aria-label="เริ่มต่อ"
+                        aria-label={L("เริ่มต่อ", "Resume")}
                         className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#2466A5] border border-[#202124] text-white active:bg-[#1e578e] transition-colors shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                       >
                         <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -545,7 +548,7 @@ export default function App() {
 
           <nav
             ref={headerNavRef}
-            aria-label="เมนูหลัก"
+            aria-label={L("เมนูหลัก", "Main menu")}
             className="flex items-center gap-[4px] sm:gap-1.5 rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] p-[2px] sm:p-1 shrink-0"
           >
             <button
@@ -558,7 +561,7 @@ export default function App() {
                   : 'text-[#202124] hover:bg-white'
               }`}
             >
-              เล่น
+              {L("เล่น", "Play")}
             </button>
             <button
               type="button"
@@ -570,7 +573,7 @@ export default function App() {
                   : 'text-[#202124] hover:bg-white'
               }`}
             >
-              {works.length > 0 ? `ผลงานของฉัน (${works.length})` : 'ผลงานของฉัน'}
+              {works.length > 0 ? `${L('ผลงานของฉัน', 'My work')} (${works.length})` : L('ผลงานของฉัน', 'My work')}
             </button>
           </nav>
         </div>
@@ -579,14 +582,14 @@ export default function App() {
       {/* B) Non-sticky Title Band (Play page only, max 72px mobile / 104px desktop) */}
       {activeTab === 'play' && (
         <section
-          aria-label="หัวเรื่อง"
+          aria-label={L("หัวเรื่อง", "Title")}
           className="bg-[#F5F3EE] border-b border-[#D5D3CD]"
         >
           <div className="max-w-[1360px] mx-auto px-3 sm:px-6 py-3.5 md:py-4 max-h-[72px] md:max-h-[104px] flex items-center justify-between gap-4 overflow-hidden">
             <h1 className="text-[22px] sm:text-[30px] md:text-[36px] lg:text-[42px] font-bold leading-[1.4] text-[#202124] whitespace-nowrap">
-              <span>สุ่มไอเดีย </span>
+              <span>{L('สุ่มไอเดีย ', 'Draw ideas, ')}</span>
               <span className="inline-block text-[#2466A5]">
-                ปั้นให้เป็นเรื่อง
+                {L('ปั้นให้เป็นเรื่อง', 'shape a story')}
                 <span
                   aria-hidden="true"
                   className="block h-[3px] md:h-1 w-14 md:w-24 bg-[#D6A315] mt-0.5"
@@ -594,7 +597,10 @@ export default function App() {
               </span>
             </h1>
 
-            <C4Pattern className="hidden md:block w-52 lg:w-64 h-14 lg:h-16 shrink-0" />
+            <div className="flex items-center gap-3 shrink-0">
+              <C4Pattern className="hidden lg:block w-52 lg:w-64 h-14 lg:h-16 shrink-0" />
+              <LangSwitch />
+            </div>
           </div>
         </section>
       )}
@@ -649,7 +655,7 @@ export default function App() {
       <footer className="w-full border-t border-[#D5D3CD] bg-[#ECEAE5] pb-[env(safe-area-inset-bottom)]">
         <img
           src={c4Building}
-          alt="อาคาร C4 คณะดิจิทัลมีเดียและศิลปะภาพยนตร์"
+          alt={L("อาคาร C4 คณะดิจิทัลมีเดียและศิลปะภาพยนตร์", "The C4 building of the BUDC faculty")}
           width={1140}
           height={400}
           loading="lazy"

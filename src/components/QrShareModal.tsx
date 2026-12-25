@@ -1,6 +1,7 @@
 import { Check, Copy, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useEffect, useRef, useState } from 'react';
+import { useLang } from '../i18n';
 
 interface QrShareModalProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export function QrShareModal({
   onClose,
   onCopyLink,
 }: QrShareModalProps) {
+  const { L } = useLang();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const [isLinkCopied, setIsLinkCopied] = useState(false);
 
@@ -77,13 +79,13 @@ export function QrShareModal({
             id="qr-dialog-title"
             className="text-lg sm:text-xl font-bold text-[#202124] leading-[1.4]"
           >
-            สแกนเพื่อเล่นโจทย์เดียวกัน
+            {L("สแกนเพื่อเล่นโจทย์เดียวกัน", "Scan to play the same prompt")}
           </h2>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="ปิดหน้าต่าง QR"
+            aria-label={L("ปิดหน้าต่าง QR", "Close QR window")}
             className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] text-[#202124] hover:bg-[#E2DFD8] transition-colors shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -99,14 +101,14 @@ export function QrShareModal({
               fgColor="#000000"
               level="M"
               marginSize={4}
-              title={`QR โจทย์ ${promptCode}`}
+              title={`${L("QR โจทย์", "QR prompt")} ${promptCode}`}
               className="w-full h-auto block"
             />
           </div>
 
           <div className="text-center">
             <p className="text-xs sm:text-sm font-semibold text-[#60636A]">
-              รหัสโจทย์
+              {L("รหัสโจทย์", "Prompt code")}
             </p>
             <p className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-wider tabular-nums text-[#202124] border-b-[3px] border-[#D6A315] pb-0.5 inline-block">
               {promptCode}
@@ -127,12 +129,12 @@ export function QrShareModal({
             {isLinkCopied ? (
               <>
                 <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>คัดลอกลิงก์แล้ว</span>
+                <span>{L("คัดลอกลิงก์แล้ว", "Link copied")}</span>
               </>
             ) : (
               <>
                 <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>คัดลอกลิงก์</span>
+                <span>{L("คัดลอกลิงก์", "Copy link")}</span>
               </>
             )}
           </button>
@@ -142,7 +144,7 @@ export function QrShareModal({
             onClick={onClose}
             className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl bg-[#202124] border border-[#202124] px-5 py-2 text-sm font-bold text-white hover:bg-[#323438] transition-colors whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
           >
-            ปิด
+            {L("ปิด", "Close")}
           </button>
         </div>
       </div>

@@ -3,6 +3,17 @@ import { useState } from 'react';
 import { DECK_META } from '../data/cards';
 import { getGenreStyle } from '../data/genreStyles';
 import type { SavedLogline } from '../types';
+import { CardText } from './CardText';
+
+function formatDateEn(iso: string, fallback: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return fallback;
+  const date = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${date} · ${hh}:${mm}`;
+}
+import { useLang } from '../i18n';
 
 interface WorksViewProps {
   works: SavedLogline[];
@@ -45,6 +56,7 @@ export function WorksView({
   onDeleteWork,
   onGoToPlay,
 }: WorksViewProps) {
+  const { L, deckTitle, lang } = useLang();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState('');
   const [editError, setEditError] = useState<string | null>(null);
@@ -68,12 +80,12 @@ export function WorksView({
 
   const handleSaveEdit = (id: string) => {
     if (!editDraft.trim()) {
-      setEditError('ลองเขียน Logline ก่อนนะ');
+      setEditError(L("ลองเขียน Logline ก่อนนะ", "Write a logline first."));
       return;
     }
     const ok = onUpdateWork(id, editDraft.trim());
     if (!ok) {
-      setEditError('ไม่สามารถบันทึกการแก้ไขได้ เบราว์เซอร์อาจปิดการใช้งาน localStorage');
+      setEditError(L("ไม่สามารถบันทึกการแก้ไขได้ เบราว์เซอร์อาจปิดการใช้งาน localStorage", "Couldn't save your edit. Your browser may have storage turned off."));
       return;
     }
     setEditingId(null);
@@ -90,7 +102,7 @@ export function WorksView({
         setCopiedId((current) => (current === work.id ? null : current));
       }, 2000);
     } else {
-      setActionError('ไม่สามารถคัดลอกข้อความได้ กรุณาเลือกข้อความเพื่อคัดลอกด้วยตัวเอง');
+      setActionError(L("ไม่สามารถคัดลอกข้อความได้ กรุณาเลือกข้อความเพื่อคัดลอกด้วยตัวเอง", "Couldn't copy. Please select the text and copy it yourself."));
     }
   };
 
@@ -98,7 +110,7 @@ export function WorksView({
     setActionError(null);
     const ok = onDeleteWork(id);
     if (!ok) {
-      setActionError('ไม่สามารถลบข้อมูลใน localStorage ได้');
+      setActionError(L("ไม่สามารถลบข้อมูลใน localStorage ได้", "Couldn't delete from this browser's storage."));
     }
     setConfirmDeleteId(null);
   };
@@ -108,10 +120,10 @@ export function WorksView({
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#202124]">
-            ผลงานของฉัน
+            {L("ผลงานของฉัน", "My work")}
           </h1>
           <p className="text-sm text-[#60636A] mt-1">
-            รวม Logline ที่บันทึกไว้ในอุปกรณ์นี้ ({works.length} เรื่อง)
+            {L(`รวม Logline ที่บันทึกไว้ในอุปกรณ์นี้ (${works.length} เรื่อง)`, `Loglines saved on this device (${works.length})`)}
           </p>
         </div>
       </div>
@@ -123,7 +135,7 @@ export function WorksView({
         >
           <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>
-            เบราว์เซอร์ไม่สามารถเข้าถึง localStorage ได้ จึงไม่สามารถบันทึกหรือเก็บผลงานถาวรได้
+            {L("เบราว์เซอร์ไม่สามารถเข้าถึง localStorage ได้ จึงไม่สามารถบันทึกหรือเก็บผลงานถาวรได้", "This browser can't use local storage, so your work can't be saved here.")}
           </span>
         </div>
       )}
@@ -141,10 +153,10 @@ export function WorksView({
       {works.length === 0 ? (
         <div className="rounded-2xl bg-white border border-[#D5D3CD] px-6 py-12 text-center space-y-4">
           <p className="text-lg font-bold text-[#202124]">
-            ยังไม่มี Logline ที่บันทึกไว้
+            {L("ยังไม่มี Logline ที่บันทึกไว้", "No saved loglines yet")}
           </p>
           <p className="text-sm sm:text-base text-[#60636A] max-w-md mx-auto leading-[1.6]">
-            ลองกลับไปสุ่มการ์ดและเขียนเรื่องสั้น ๆ ด้วยคำของตัวเองดูนะ
+            {L("ลองกลับไปสุ่มการ์ดและเขียนเรื่องสั้น ๆ ด้วยคำของตัวเองดูนะ", "Go back, draw some cards and write a short story in your own words.")}
           </p>
           <div>
             <button
@@ -152,7 +164,7 @@ export function WorksView({
               onClick={onGoToPlay}
               className="min-h-[48px] max-w-full inline-flex items-center justify-center rounded-[14px] bg-[#F2C33C] px-5 sm:px-6 py-3 text-base font-bold text-[#202124] border-[1.5px] border-[#202124] shadow-[3px_3px_0_#202124] hover:bg-[#f5cb52] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all text-center leading-snug focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
             >
-              ไปหน้าเล่นเพื่อเริ่มเขียน
+              {L("ไปหน้าเล่นเพื่อเริ่มเขียน", "Go to Play and start writing")}
             </button>
           </div>
         </div>
@@ -173,9 +185,9 @@ export function WorksView({
               >
                 {/* Metadata (Unboxed text) */}
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#60636A]">
-                  <span className="tabular-nums">{work.dateBE}</span>
+                  <span className="tabular-nums">{lang === 'en' ? formatDateEn(work.createdAtIso, work.dateBE) : work.dateBE}</span>
                   <span className="tabular-nums">
-                    {(isEditing ? editDraft : work.text).length} ตัวอักษร
+                    {(isEditing ? editDraft : work.text).length} {L('ตัวอักษร', 'characters')}
                   </span>
                 </div>
 
@@ -189,7 +201,7 @@ export function WorksView({
                         if (editError) setEditError(null);
                       }}
                       rows={4}
-                      aria-label="แก้ไขข้อความ Logline"
+                      aria-label={L("แก้ไขข้อความ Logline", "Edit logline text")}
                       className="w-full rounded-xl bg-white border border-[#7B7E84] px-4 py-3 text-[16px] leading-[1.6] text-[#202124] focus:outline-none focus:border-[#2466A5] focus:ring-2 focus:ring-[#2466A5]/25 resize-y"
                     />
                     {editError && (
@@ -204,7 +216,7 @@ export function WorksView({
                         className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2466A5] border border-[#202124] px-4 py-2 text-sm font-bold text-white hover:bg-[#1e578e] transition-colors whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                       >
                         <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>บันทึกการแก้ไข</span>
+                        <span>{L("บันทึกการแก้ไข", "Save changes")}</span>
                       </button>
                       <button
                         type="button"
@@ -212,7 +224,7 @@ export function WorksView({
                         className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] px-4 py-2 text-sm font-semibold text-[#202124] hover:bg-[#E2DFD8] transition-colors whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                       >
                         <X className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>ยกเลิก</span>
+                        <span>{L("ยกเลิก", "Cancel")}</span>
                       </button>
                     </div>
                   </div>
@@ -231,8 +243,8 @@ export function WorksView({
                       aria-hidden="true"
                     />
                     <span>
-                      <strong className="font-bold">เมื่อ:</strong>{' '}
-                      {work.cards.when}
+                      <strong className="font-bold">{deckTitle('when')}:</strong>{' '}
+                      <CardText text={work.cards.when} />
                     </span>
                   </div>
 
@@ -243,8 +255,8 @@ export function WorksView({
                       aria-hidden="true"
                     />
                     <span>
-                      <strong className="font-bold">ต้อง:</strong>{' '}
-                      {work.cards.must}
+                      <strong className="font-bold">{deckTitle('must')}:</strong>{' '}
+                      <CardText text={work.cards.must} />
                     </span>
                   </div>
 
@@ -255,8 +267,8 @@ export function WorksView({
                       aria-hidden="true"
                     />
                     <span>
-                      <strong className="font-bold">แต่:</strong>{' '}
-                      {work.cards.but}
+                      <strong className="font-bold">{deckTitle('but')}:</strong>{' '}
+                      <CardText text={work.cards.but} />
                     </span>
                   </div>
 
@@ -268,8 +280,8 @@ export function WorksView({
                         aria-hidden="true"
                       />
                       <span>
-                        <strong className="font-bold">แนวเรื่อง:</strong>{' '}
-                        {work.cards.genre}
+                        <strong className="font-bold">{deckTitle('genre')}:</strong>{' '}
+                        <CardText text={work.cards.genre} />
                       </span>
                     </div>
                   )}
@@ -284,7 +296,7 @@ export function WorksView({
                       className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] px-4 py-2 text-sm font-semibold text-[#202124] hover:bg-[#E2DFD8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                     >
                       <Pencil className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>แก้ไข</span>
+                      <span>{L("แก้ไข", "Edit")}</span>
                     </button>
 
                     <button
@@ -299,12 +311,12 @@ export function WorksView({
                       {isCopied ? (
                         <>
                           <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>คัดลอกแล้ว</span>
+                          <span>{L("คัดลอกแล้ว", "Copied")}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>คัดลอก</span>
+                          <span>{L("คัดลอก", "Copy")}</span>
                         </>
                       )}
                     </button>
@@ -317,14 +329,14 @@ export function WorksView({
                             onClick={() => handleConfirmDelete(work.id)}
                             className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#C93632] border border-[#202124] px-4 py-2 text-sm font-bold text-white hover:bg-[#b02d2a] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                           >
-                            <span>ยืนยันลบ</span>
+                            <span>{L("ยืนยันลบ", "Confirm delete")}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
                             className="min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#ECEAE5] border border-[#D5D3CD] px-3.5 py-2 text-sm font-semibold text-[#202124] hover:bg-[#E2DFD8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                           >
-                            ยกเลิก
+                            {L("ยกเลิก", "Cancel")}
                           </button>
                         </>
                       ) : (
@@ -334,7 +346,7 @@ export function WorksView({
                           className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-[#C93632]/45 px-4 py-2 text-sm font-semibold text-[#B3261E] hover:bg-[#C93632]/10 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
                         >
                           <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>ลบ</span>
+                          <span>{L("ลบ", "Delete")}</span>
                         </button>
                       )}
                     </div>

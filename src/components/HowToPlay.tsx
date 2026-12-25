@@ -9,6 +9,8 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { DECK_META } from '../data/cards';
+import { CardText } from './CardText';
+import { useLang } from '../i18n';
 
 interface HowToPlayProps {
   isOpen: boolean;
@@ -17,9 +19,10 @@ interface HowToPlayProps {
 }
 
 export function HowToPlay({ isOpen, onToggle, onStartPlay }: HowToPlayProps) {
+  const { L, deckTitle } = useLang();
   return (
     <section
-      aria-label="วิธีเล่นและตัวอย่าง"
+      aria-label={L("วิธีเล่นและตัวอย่าง", "How to play + example")}
       className="rounded-2xl bg-white border border-[#D5D3CD] overflow-hidden"
     >
       <button
@@ -29,7 +32,7 @@ export function HowToPlay({ isOpen, onToggle, onStartPlay }: HowToPlayProps) {
         aria-controls="how-to-play-content"
         className="w-full min-h-[44px] flex items-center justify-between gap-3 px-4 py-2.5 text-left text-sm sm:text-base font-bold text-[#202124] hover:bg-[#ECEAE5]/60 transition-colors focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-[#2466A5]"
       >
-        <span>วิธีเล่นและตัวอย่าง</span>
+        <span>{L("วิธีเล่นและตัวอย่าง", "How to play + example")}</span>
         {isOpen ? (
           <ChevronUp className="w-5 h-5 shrink-0 text-[#202124]" aria-hidden="true" />
         ) : (
@@ -47,7 +50,7 @@ export function HowToPlay({ isOpen, onToggle, onStartPlay }: HowToPlayProps) {
             <div className="space-y-5 min-w-0">
               <div className="space-y-2.5">
                 <h2 className="text-base sm:text-lg font-bold text-[#202124]">
-                  วิธีเล่น
+                  {L("วิธีเล่น", "How to play")}
                 </h2>
                 <ol className="space-y-2 text-sm sm:text-base text-[#202124]">
                   <li className="flex items-start gap-2.5">
@@ -55,10 +58,10 @@ export function HowToPlay({ isOpen, onToggle, onStartPlay }: HowToPlayProps) {
                       <Dices className="w-4 h-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 leading-[1.5]">
-                      <span className="font-bold">1. สุ่มการ์ด</span>
+                      <span className="font-bold">{L("1. สุ่มการ์ด", "1. Draw cards")}</span>
                       <span className="text-[#60636A]">
                         {' '}
-                        — ได้ 3 ใบ: ใคร ต้องทำอะไร และอะไรขวาง
+                        {L("— ได้ 3 ใบ: ใคร ต้องทำอะไร และอะไรขวาง", "— you get 3: who, what they must do, and what’s in the way")}
                       </span>
                     </div>
                   </li>
@@ -67,10 +70,10 @@ export function HowToPlay({ isOpen, onToggle, onStartPlay }: HowToPlayProps) {
                       <PencilLine className="w-4 h-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 leading-[1.5]">
-                      <span className="font-bold">2. เขียน 1 ประโยค</span>
+                      <span className="font-bold">{L("2. เขียน 1 ประโยค", "2. Write 1 sentence")}</span>
                       <span className="text-[#60636A]">
                         {' '}
-                        — ใช้คำของตัวเอง ไม่ต้องลอกการ์ดตรง ๆ
+                        {L("— ใช้คำของตัวเอง ไม่ต้องลอกการ์ดตรง ๆ", "— use your own words, don’t just copy the cards")}
                       </span>
                     </div>
                   </li>
@@ -79,35 +82,35 @@ export function HowToPlay({ isOpen, onToggle, onStartPlay }: HowToPlayProps) {
                       <Check className="w-4 h-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 leading-[1.5]">
-                      <span className="font-bold">3. ตรวจสอบ แล้วบันทึก</span>
+                      <span className="font-bold">{L("3. ตรวจสอบ แล้วบันทึก", "3. Check, then save")}</span>
                       <span className="text-[#60636A]">
                         {' '}
-                        — เก็บไว้ในเครื่องนี้ กลับมาแก้ได้
+                        {L("— เก็บไว้ในเครื่องนี้ กลับมาแก้ได้", "— kept on this device, you can come back and edit")}
                       </span>
                     </div>
                   </li>
                 </ol>
                 <p className="text-xs sm:text-sm text-[#60636A] leading-[1.5]">
-                  ได้การ์ดเหมือนกัน เรื่องก็ไม่ซ้ำกัน เพราะรายละเอียดเป็นของเรา
+                  {L("ได้การ์ดเหมือนกัน เรื่องก็ไม่ซ้ำกัน เพราะรายละเอียดเป็นของเรา", "Same cards, different stories, because the details are yours.")}
                 </p>
               </div>
 
               <div className="space-y-2 border-t border-[#D5D3CD] pt-4">
                 <h2 className="text-base sm:text-lg font-bold text-[#202124]">
-                  ปุ่มบนการ์ด
+                  {L("ปุ่มบนการ์ด", "Card buttons")}
                 </h2>
                 <ul className="space-y-1.5 text-sm text-[#202124]">
                   <li className="flex items-start gap-2 leading-[1.5]">
                     <Lock className="w-4 h-4 shrink-0 mt-1 text-[#202124]" aria-hidden="true" />
-                    <span>ล็อก: เก็บใบนี้ไว้ตอนสุ่มใหม่</span>
+                    <span>{L("ล็อก: เก็บใบนี้ไว้ตอนสุ่มใหม่", "Lock: keep this card when you draw again")}</span>
                   </li>
                   <li className="flex items-start gap-2 leading-[1.5]">
                     <RefreshCw className="w-4 h-4 shrink-0 mt-1 text-[#202124]" aria-hidden="true" />
-                    <span>สุ่มใบนี้: เปลี่ยนเฉพาะใบเดียว</span>
+                    <span>{L("สุ่มใบนี้: เปลี่ยนเฉพาะใบเดียว", "Redraw: change just this one card")}</span>
                   </li>
                   <li className="flex items-start gap-2 leading-[1.5]">
                     <Clapperboard className="w-4 h-4 shrink-0 mt-1 text-[#202124]" aria-hidden="true" />
-                    <span>แนวเรื่อง: เพิ่มการ์ดแนวหนัง ถ้าอยากท้าทาย</span>
+                    <span>{L("แนวเรื่อง: เพิ่มการ์ดแนวหนัง ถ้าอยากท้าทาย", "Genre: add a genre card for an extra challenge")}</span>
                   </li>
                 </ul>
               </div>
@@ -116,7 +119,7 @@ export function HowToPlay({ isOpen, onToggle, onStartPlay }: HowToPlayProps) {
             {/* Right column on desktop: Example */}
             <div className="space-y-3 min-w-0 rounded-xl bg-[#F5F3EE] border border-[#D5D3CD] p-3.5 sm:p-4">
               <h2 className="text-base sm:text-lg font-bold text-[#202124]">
-                ตัวอย่าง
+                {L("ตัวอย่าง", "Example")}
               </h2>
 
               <div className="space-y-1.5 text-sm leading-[1.5]">
@@ -127,8 +130,8 @@ export function HowToPlay({ isOpen, onToggle, onStartPlay }: HowToPlayProps) {
                     aria-hidden="true"
                   />
                   <span>
-                    <strong className="font-bold">เมื่อ:</strong>{' '}
-                    หัวหน้าห้องที่ไม่กล้าพูดคำว่า &quot;ไม่&quot;
+                    <strong className="font-bold">{deckTitle('when')}:</strong>{' '}
+                    <CardText text={'หัวหน้าห้องที่ไม่กล้าพูดคำว่า "ไม่"'} />
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
@@ -138,8 +141,8 @@ export function HowToPlay({ isOpen, onToggle, onStartPlay }: HowToPlayProps) {
                     aria-hidden="true"
                   />
                   <span>
-                    <strong className="font-bold">ต้อง:</strong>{' '}
-                    หาเจ้าของจดหมายปริศนา ก่อนฉบับสุดท้ายจะมาถึง
+                    <strong className="font-bold">{deckTitle('must')}:</strong>{' '}
+                    <CardText text="หาเจ้าของจดหมายปริศนา ก่อนฉบับสุดท้ายจะมาถึง" />
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
@@ -149,25 +152,25 @@ export function HowToPlay({ isOpen, onToggle, onStartPlay }: HowToPlayProps) {
                     aria-hidden="true"
                   />
                   <span>
-                    <strong className="font-bold">แต่:</strong>{' '}
-                    เหลือโอกาสลองแค่ครั้งเดียว
+                    <strong className="font-bold">{deckTitle('but')}:</strong>{' '}
+                    <CardText text="เหลือโอกาสลองแค่ครั้งเดียว" />
                   </span>
                 </div>
               </div>
 
               <div className="rounded-xl bg-white border border-[#D5D3CD] p-3 text-sm sm:text-base leading-[1.7] text-[#202124]">
                 <span className="bg-[#F2C33C]/45 text-[#202124] font-bold px-1 rounded">
-                  เมื่อ
+                  {deckTitle('when')}
                 </span>
-                หัวหน้าห้องที่ไม่กล้าปฏิเสธใครได้รับจดหมายขอความช่วยเหลือที่ไม่ลงชื่อ เธอ
+                {L('หัวหน้าห้องที่ไม่กล้าปฏิเสธใครได้รับจดหมายขอความช่วยเหลือที่ไม่ลงชื่อ เธอ', ' a class president who can’t say no to anyone gets an unsigned letter asking for help, she ')}
                 <span className="bg-[#2466A5]/20 text-[#202124] font-bold px-1 rounded">
-                  ต้อง
+                  {deckTitle('must')}
                 </span>
-                หาคนเขียนให้เจอก่อนฉบับสุดท้ายจะมาถึงเย็นวันศุกร์{' '}
+                {L('หาคนเขียนให้เจอก่อนฉบับสุดท้ายจะมาถึงเย็นวันศุกร์', ' find the writer before the last letter arrives on Friday evening,')}{' '}
                 <span className="bg-[#C93632]/20 text-[#202124] font-bold px-1 rounded">
-                  แต่
+                  {deckTitle('but')}
                 </span>
-                เธอถามได้แค่คนเดียว เพราะถ้าถามผิดคน ความลับนี้จะรู้กันทั้งห้อง
+                {L('เธอถามได้แค่คนเดียว เพราะถ้าถามผิดคน ความลับนี้จะรู้กันทั้งห้อง', ' she can only ask one person, and if she asks the wrong one, the whole class will know the secret.')}
               </div>
             </div>
           </div>
@@ -178,7 +181,7 @@ export function HowToPlay({ isOpen, onToggle, onStartPlay }: HowToPlayProps) {
               onClick={onStartPlay}
               className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center rounded-[14px] bg-[#F2C33C] px-6 py-2.5 text-base font-bold text-[#202124] border-[1.5px] border-[#202124] shadow-[3px_3px_0_#202124] hover:bg-[#f5cb52] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5]"
             >
-              เริ่มเล่นเลย
+              {L("เริ่มเล่นเลย", "Start playing")}
             </button>
           </div>
         </div>

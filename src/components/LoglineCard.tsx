@@ -2,7 +2,8 @@ import { Lock, LockOpen, RefreshCw, Target, UserRound, Zap } from 'lucide-react'
 import { DECK_META, type DeckKey } from '../data/cards';
 import { getGenreStyle } from '../data/genreStyles';
 import { C4Pattern } from './C4Pattern';
-import { ThaiText } from './ThaiText';
+import { CardText } from './CardText';
+import { useLang } from '../i18n';
 
 interface LoglineCardProps {
   deckKey: DeckKey;
@@ -32,7 +33,9 @@ export function LoglineCard({
   onToggleLock,
   onRedrawSingle,
 }: LoglineCardProps) {
+  const { L, deckTitle } = useLang();
   const meta = DECK_META[deckKey];
+  const title = deckTitle(deckKey);
   const isGenreBar = variant === 'genre-bar';
 
   const genreStyle = deckKey === 'genre' ? getGenreStyle(text) : null;
@@ -103,7 +106,7 @@ export function LoglineCard({
                 <HeaderIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
 
                 <h2 className="text-base sm:text-lg lg:text-xl font-bold whitespace-nowrap shrink-0">
-                  {meta.title}
+                  {title}
                 </h2>
 
                 {mainInfo && (
@@ -115,7 +118,7 @@ export function LoglineCard({
                 {isLocked && (
                   <span className="hidden sm:inline-flex items-center gap-1 text-xs font-bold whitespace-nowrap shrink-0 ml-auto">
                     <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>ล็อก</span>
+                    <span>{L("ล็อก", "Lock")}</span>
                   </span>
                 )}
               </div>
@@ -126,7 +129,7 @@ export function LoglineCard({
                   type="button"
                   onClick={() => onToggleLock(deckKey)}
                   aria-pressed={isLocked}
-                  aria-label={isLocked ? `ปลดล็อกการ์ด${meta.title}` : `ล็อกการ์ด${meta.title}`}
+                  aria-label={isLocked ? L(`ปลดล็อกการ์ด${title}`, `Unlock ${title} card`) : L(`ล็อกการ์ด${title}`, `Lock ${title} card`)}
                   className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl transition-colors focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
                     isLocked
                       ? 'bg-[#202124] text-white'
@@ -146,7 +149,7 @@ export function LoglineCard({
                   type="button"
                   onClick={() => onRedrawSingle(deckKey)}
                   disabled={isLocked}
-                  aria-label={`สุ่มการ์ด${meta.title}ใบใหม่`}
+                  aria-label={L(`สุ่มการ์ด${title}ใบใหม่`, `Redraw ${title} card`)}
                   className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl transition-colors focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
                     isLocked
                       ? isLightHeader
@@ -177,7 +180,7 @@ export function LoglineCard({
                     : 'text-[1.125rem] md:text-[1.1875rem] lg:text-[1.625rem] xl:text-[1.75rem] leading-[1.55]'
                 }`}
               >
-                <ThaiText text={text} />
+                <CardText text={text} />
               </p>
             </div>
 
@@ -193,7 +196,7 @@ export function LoglineCard({
                 type="button"
                 onClick={() => onToggleLock(deckKey)}
                 aria-pressed={isLocked}
-                aria-label={isLocked ? `ปลดล็อกการ์ด${meta.title}` : `ล็อกการ์ด${meta.title}`}
+                aria-label={isLocked ? L(`ปลดล็อกการ์ด${title}`, `Unlock ${title} card`) : L(`ล็อกการ์ด${title}`, `Lock ${title} card`)}
                 className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
                   isGenreBar ? '' : 'flex-1'
                 } ${
@@ -205,12 +208,12 @@ export function LoglineCard({
                 {isLocked ? (
                   <>
                     <Lock className="w-4 h-4 shrink-0 text-white" aria-hidden="true" />
-                    <span>ล็อกแล้ว</span>
+                    <span>{L("ล็อกแล้ว", "Locked")}</span>
                   </>
                 ) : (
                   <>
                     <LockOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>ล็อก</span>
+                    <span>{L("ล็อก", "Lock")}</span>
                   </>
                 )}
               </button>
@@ -219,11 +222,11 @@ export function LoglineCard({
                 type="button"
                 onClick={() => onRedrawSingle(deckKey)}
                 disabled={isLocked}
-                aria-label={`สุ่มการ์ด${meta.title}ใบใหม่`}
+                aria-label={L(`สุ่มการ์ด${title}ใบใหม่`, `Redraw ${title} card`)}
                 title={
                   isLocked
-                    ? 'ปลดล็อกก่อนจึงจะสุ่มใบนี้ใหม่ได้'
-                    : `สุ่มการ์ด "${meta.title}" ใบใหม่`
+                    ? L("ปลดล็อกก่อนจึงจะสุ่มใบนี้ใหม่ได้", "Unlock first to redraw this card")
+                    : L(`สุ่มการ์ด "${title}" ใบใหม่`, `Redraw the "${title}" card`)
                 }
                 className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[#2466A5] ${
                   isGenreBar ? '' : 'flex-1'
@@ -234,7 +237,7 @@ export function LoglineCard({
                 }`}
               >
                 <RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>สุ่มใบนี้</span>
+                <span>{L("สุ่มใบนี้", "Redraw")}</span>
               </button>
             </footer>
           </article>
@@ -245,7 +248,7 @@ export function LoglineCard({
             className="card-face card-face-back absolute inset-0 flex flex-col items-center justify-center rounded-[20px] border-[1.5px] border-[#202124] p-4 shadow-[4px_4px_0_#202124]"
             style={{ backgroundColor: cardColor, color: onColor }}
           >
-            <span className="text-xl sm:text-2xl font-bold">{meta.title}</span>
+            <span className="text-xl sm:text-2xl font-bold">{title}</span>
             <div className="mt-2 rounded-lg bg-white border border-[#202124] px-2.5 py-1">
               <C4Pattern className="w-20 h-6" />
             </div>
